@@ -74,6 +74,6 @@ for version in ['v4','v4beta']:
         for f in ['heartRateVariabilityPersonalRange','restingHeartRatePersonalRange']:add(snake(f)+'s',f,s['DailyRollupDataPoint']['properties'][f])
 go.append('var Catalog=[]Entry{'+','.join('{'+','.join(map(json.dumps,row))+'}' for row in catalog)+'}')
 go.append('func Projection(table string,raw json.RawMessage)([]string,error){var target any;var queries []string; switch table {'+';'.join(cases)+';default:return nil,errors.New("unknown kind")};d:=json.NewDecoder(bytes.NewReader(raw));d.DisallowUnknownFields();return queries,d.Decode(target)}')
-Path('internal/provider/google/schema.go').write_text('\n'.join(go))
+Path('provider/google/schema.go').write_text('\n'.join(go))
 Path('migrations/00002_types.sql').write_text('\n'.join(sql)+'\n')
 Path('schema/mapping.json').write_text(json.dumps(mapping,indent=2))

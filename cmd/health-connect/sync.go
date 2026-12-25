@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/stephenafamo/bob"
-	"github.com/walnuts1018/health-connect/internal/provider/google"
+	"github.com/walnuts1018/health-connect/provider/google"
 	"strings"
 	"time"
 )

@@ -1,14 +1,15 @@
 psql:
+  shared_schema: public
   schemas: [health, ingest, ops, analytics]
   driver: github.com/jackc/pgx/v5
 plugins:
   models:
-    destination: internal/store/models
+    destination: store/models
   factory:
     disabled: true
   dbinfo:
-    destination: internal/store/dbinfo
+    destination: store/dbinfo
   dberrors:
-    destination: internal/store/dberrors
+    destination: store/dberrors
   enums:
-    destination: internal/store/enums
+    destination: store/enums
