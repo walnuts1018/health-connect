@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net/http"
 
 	"github.com/stephenafamo/bob"
 	"github.com/walnuts1018/health-connect/provider/google"
@@ -50,7 +51,8 @@ func syncWorkoutExports(ctx context.Context, db bob.DB, reader google.Reader, ac
 			return ctx.Err()
 		}
 		if err != nil {
-			if err.Error() == "http_404" {
+			var request *google.RequestError
+			if errors.As(err, &request) && request.Status == http.StatusNotFound {
 				if err = recordExportFailure(ctx, db, j.id, j.partial, []byte{}); err != nil {
 					return err
 				}

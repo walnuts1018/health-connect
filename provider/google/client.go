@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net/http"
 	"time"
 
-	"google.golang.org/api/googleapi"
 	stable "google.golang.org/api/health/v4"
 	beta "google.golang.org/api/health/v4beta"
 	"google.golang.org/api/option"
@@ -67,7 +65,7 @@ func (r Reader) readPage(ctx context.Context, e Entry, rep, filter, token string
 			return nil, err
 		}
 		_, err = svc.Users.DataTypes.DataPoints.List(parent).Filter(filter).PageToken(token).Context(ctx).Do()
-		return capture.data, apiError(ctx, err)
+		return capturedPage(ctx, capture.data, err)
 	}
 	svc, err := stable.NewService(ctx, opts...)
 	if err != nil {
@@ -108,19 +106,12 @@ func (r Reader) readPage(ctx context.Context, e Entry, rep, filter, token string
 	default:
 		return nil, errors.New("unknown representation")
 	}
-	return capture.data, apiError(ctx, err)
+	return capturedPage(ctx, capture.data, err)
 }
 
-func apiError(ctx context.Context, err error) error {
-	if err == nil {
-		return nil
+func capturedPage(ctx context.Context, data []byte, err error) ([]byte, error) {
+	if err != nil && len(data) > 0 && ctx.Err() == nil {
+		return nil, &SchemaError{Payload: data}
 	}
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	var api *googleapi.Error
-	if errors.As(err, &api) {
-		return fmt.Errorf("http_%d", api.Code)
-	}
-	return errors.New("google health request failed")
+	return data, apiError(ctx, err)
 }

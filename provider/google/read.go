@@ -76,7 +76,7 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 	seen := map[string]bool{}
 	token := ""
 	for page := 0; page < 100000; page++ {
-		data, err := r.readPage(ctx, e, rep, filter, token, start, end)
+		data, err := retryRequest(ctx, func() ([]byte, error) { return r.readPage(ctx, e, rep, filter, token, start, end) })
 		if err != nil {
 			return err
 		}
@@ -86,22 +86,22 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 		}
 		if rep == "resource" && e.Type != "pairedDevices" {
 			if err != nil || len(data) >= 32<<20 || !json.Valid(data) {
-				return errors.New("invalid resource")
+				return &SchemaError{Payload: data}
 			}
 			return visit(data)
 		}
 		decoder := json.NewDecoder(strings.NewReader(string(data)))
 		decoder.DisallowUnknownFields()
 		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (!aggregate && p.RollupDataPoints != nil) || (aggregate && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
-			return errors.New("invalid page")
+			return &SchemaError{Payload: data}
 		}
 		if rep == "resource" {
 			if p.DataPoints != nil || p.RollupDataPoints != nil {
-				return errors.New("unexpected page")
+				return &SchemaError{Payload: data}
 			}
 			p.DataPoints = p.PairedDevices
 		} else if p.PairedDevices != nil {
-			return errors.New("unexpected devices")
+			return &SchemaError{Payload: data}
 		}
 		for _, raw := range append(p.DataPoints, p.RollupDataPoints...) {
 			if err = visit(raw); err != nil {

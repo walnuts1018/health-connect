@@ -7,6 +7,7 @@ import (
 	"github.com/walnuts1018/health-connect/domain"
 	stable "google.golang.org/api/health/v4"
 	"io"
+	"net/http"
 	"regexp"
 )
 
@@ -16,16 +17,20 @@ func (r Reader) Export(ctx context.Context, name string, partial bool) ([]byte, 
 	if !exercisePath.MatchString(name) {
 		return nil, "", errors.New("invalid workout path")
 	}
-	if err := r.Limit.Wait(ctx); err != nil {
-		return nil, "", err
-	}
+
 	svc, err := stable.NewService(ctx, r.client(nil)...)
 	if err != nil {
 		return nil, "", err
 	}
-	res, err := svc.Users.DataTypes.DataPoints.ExportExerciseTcx(name).PartialData(partial).Context(ctx).Download()
+	res, err := retryRequest(ctx, func() (*http.Response, error) {
+		if err := r.Limit.Wait(ctx); err != nil {
+			return nil, err
+		}
+		response, err := svc.Users.DataTypes.DataPoints.ExportExerciseTcx(name).PartialData(partial).Context(ctx).Download()
+		return response, apiError(ctx, err)
+	})
 	if err != nil {
-		return nil, "", apiError(ctx, err)
+		return nil, "", err
 	}
 	defer res.Body.Close()
 	const maxSize = 16 << 20
