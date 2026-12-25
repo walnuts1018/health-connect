@@ -45,6 +45,20 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &m) != nil {
 			return errors.New("schema")
 		}
+		if rep == "resource" {
+			if e.Type == "identity" {
+				var identity google.GoogleIdentity
+				if json.Unmarshal(raw, &identity) != nil || identity.HealthUserId == nil || *identity.HealthUserId != subject {
+					return errors.New("identity mismatch")
+				}
+			}
+			if e.Type != "pairedDevices" {
+				p.Name = e.Type
+			} else if !strings.HasPrefix(p.Name, "users/"+subject+"/pairedDevices/") {
+				return errors.New("device mismatch")
+			}
+			m = map[string]json.RawMessage{e.Field: raw}
+		}
 		agg := strings.HasSuffix(rep, "rollup")
 		for k := range m {
 			if k != e.Field && k != "name" && k != "dataPointName" && k != "dataSource" && !(agg && (k == "startTime" || k == "endTime" || k == "civilStartTime" || k == "civilEndTime")) {
@@ -66,8 +80,10 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			shape = "interval"
 			delete(m, e.Field)
 		} else {
-			if err := json.Unmarshal(value, &p); err != nil {
-				return err
+			if rep != "resource" {
+				if err := json.Unmarshal(value, &p); err != nil {
+					return err
+				}
 			}
 			t = p.Interval
 			if shape == "sample" {
@@ -81,10 +97,13 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			return err
 		}
 		name := p.Name
+		if rep == "resource" && e.Type != "pairedDevices" {
+			name = e.Type
+		}
 		if name == "" {
 			name = p.DataPointName
 		}
-		if name != "" && !strings.HasPrefix(name, "users/"+subject+"/dataTypes/"+e.Type+"/dataPoints/") {
+		if rep != "resource" && name != "" && !strings.HasPrefix(name, "users/"+subject+"/dataTypes/"+e.Type+"/dataPoints/") {
 			return errors.New("identity mismatch")
 		}
 		var normalized any

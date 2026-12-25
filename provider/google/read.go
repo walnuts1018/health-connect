@@ -54,6 +54,9 @@ type Point struct {
 func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, visit func(json.RawMessage) error) error {
 	end := start.AddDate(0, 0, 1)
 	base := r.Base + "/" + e.Version + "/users/me/dataTypes/" + e.Type + "/dataPoints"
+	if rep == "resource" {
+		base = r.Base + "/v4/users/me/" + e.Type
+	}
 	q := url.Values{}
 	method := "GET"
 	body := map[string]any{}
@@ -117,18 +120,32 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 			return errors.New("transport")
 		}
 		var p struct {
-			DataPoints, RollupDataPoints []json.RawMessage
-			NextPageToken                string
+			DataPoints, RollupDataPoints, PairedDevices []json.RawMessage
+			NextPageToken                               string
 		}
 		data, err := io.ReadAll(io.LimitReader(res.Body, 32<<20))
 		res.Body.Close()
 		if res.StatusCode != 200 {
 			return fmt.Errorf("http_%d", res.StatusCode)
 		}
+		if rep == "resource" && e.Type != "pairedDevices" {
+			if err != nil || len(data) >= 32<<20 || !json.Valid(data) {
+				return errors.New("invalid resource")
+			}
+			return visit(data)
+		}
 		decoder := json.NewDecoder(strings.NewReader(string(data)))
 		decoder.DisallowUnknownFields()
 		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (method == "GET" && p.RollupDataPoints != nil) || (method == "POST" && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
 			return errors.New("invalid page")
+		}
+		if rep == "resource" {
+			if p.DataPoints != nil || p.RollupDataPoints != nil {
+				return errors.New("unexpected page")
+			}
+			p.DataPoints = p.PairedDevices
+		} else if p.PairedDevices != nil {
+			return errors.New("unexpected devices")
 		}
 		for _, raw := range append(p.DataPoints, p.RollupDataPoints...) {
 			if err = visit(raw); err != nil {
@@ -150,4 +167,12 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 		}
 	}
 	return errors.New("page limit")
+}
+
+var Resources = []Entry{
+	{Type: "profile", Table: "google_profile", Shape: "C", Version: "v4"},
+	{Type: "identity", Table: "google_identity", Shape: "C", Version: "v4"},
+	{Type: "settings", Table: "google_settings", Shape: "C", Version: "v4"},
+	{Type: "irnProfile", Table: "google_irn_profile", Shape: "C", Version: "v4"},
+	{Type: "pairedDevices", Table: "google_paired_device", Shape: "C", Version: "v4"},
 }

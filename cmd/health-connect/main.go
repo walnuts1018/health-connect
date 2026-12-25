@@ -117,6 +117,12 @@ func execute(ctx context.Context) error {
 	for {
 		failed := false
 		today := time.Now().UTC().Truncate(24 * time.Hour)
+		for _, resource := range google.Resources {
+			if err := snapshot(ctx, db, r, resource, "resource", today, id, owner); err != nil {
+				failed = true
+				log.Printf("resource failed type=%s", resource.Type)
+			}
+		}
 		for day := 0; day < 3; day++ {
 			for _, e := range google.Catalog {
 				if day > 0 && (e.Shape == "C" || e.Type == "irregular-rhythm-notification") {
