@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"github.com/stephenafamo/bob"
@@ -106,13 +107,10 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		if rep != "resource" && name != "" && !strings.HasPrefix(name, "users/"+subject+"/dataTypes/"+e.Type+"/dataPoints/") {
 			return errors.New("identity mismatch")
 		}
-		var normalized any
-		dec := json.NewDecoder(strings.NewReader(string(raw)))
-		dec.UseNumber()
-		if err = dec.Decode(&normalized); err != nil {
-			return err
+		canon, err := google.CanonicalRecord(raw)
+		if err != nil {
+			return &google.SchemaError{Payload: raw}
 		}
-		canon, _ := json.Marshal(normalized)
 		hash := sha256.Sum256(canon)
 		key := hash
 		if name != "" {
@@ -128,6 +126,30 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		}
 		seen[key]++
 		count++
+		if name == "" && !agg {
+			var previous []byte
+			legacyErr := tx.QueryRowContext(ctx, `SELECT record_key FROM ingest.records
+                WHERE stream_id=$1 AND window_key=$2 AND occurrence=$3 AND external_id IS NULL
+                AND record_key=$4 AND payload=$5::jsonb`, sid, window, n, key[:], raw).Scan(&previous)
+			if legacyErr != nil && !errors.Is(legacyErr, sql.ErrNoRows) {
+				return legacyErr
+			}
+			if errors.Is(legacyErr, sql.ErrNoRows) {
+				legacyKey, err := legacyAnonymousKey(raw)
+				if err != nil {
+					return err
+				}
+				legacyErr = tx.QueryRowContext(ctx, `SELECT record_key FROM ingest.records
+                    WHERE stream_id=$1 AND window_key=$2 AND occurrence=$3 AND external_id IS NULL
+                    AND record_key=$4 AND payload=$5::jsonb`, sid, window, n, legacyKey[:], raw).Scan(&previous)
+				if legacyErr != nil && !errors.Is(legacyErr, sql.ErrNoRows) {
+					return legacyErr
+				}
+				if legacyErr == nil {
+					copy(key[:], previous)
+				}
+			}
+		}
 		var id int64
 		var unchanged bool
 		err = tx.QueryRowContext(ctx, `INSERT INTO ingest.records(stream_id,external_id,record_key,payload_hash,occurrence,api_version,payload,window_key) VALUES($1,nullif($2,''),$3,$4,$5,$6,$7,$8) ON CONFLICT(stream_id,record_key,occurrence) DO UPDATE SET payload=excluded.payload,payload_hash=excluded.payload_hash,last_seen_at=now(),absent_since=null,window_key=excluded.window_key RETURNING id,coalesce(old.payload=new.payload,false)`, sid, name, key[:], hash[:], n, e.Version, raw, window).Scan(&id, &unchanged)
@@ -204,4 +226,15 @@ func offset(s *string) (*int64, error) {
 	}
 	ns := d.Nanoseconds()
 	return &ns, nil
+}
+
+func legacyAnonymousKey(raw []byte) ([32]byte, error) {
+	decoder := json.NewDecoder(strings.NewReader(string(raw)))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil {
+		return [32]byte{}, err
+	}
+	encoded, err := json.Marshal(value)
+	return sha256.Sum256(encoded), err
 }
