@@ -101,7 +101,7 @@ func execute(ctx context.Context) error {
 		mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 		mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 			v, err := goose.GetDBVersionContext(r.Context(), db.DB)
-			if err != nil || v != 3 {
+			if err != nil || v != 4 {
 				w.WriteHeader(503)
 			}
 		})
