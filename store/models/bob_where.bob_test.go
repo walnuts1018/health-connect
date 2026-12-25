@@ -3072,11 +3072,186 @@ func TestHealthWeightMeasurementsAggregateHasRelationsEmitExists(t *testing.T) {
 	})
 }
 
+// TestHealthWorkoutActivityHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestHealthWorkoutActivityHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("WorkoutExport", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutActivities.NameExpr()),
+			SelectWhere.HealthWorkoutActivities.R.HasWorkoutExport(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutExport: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutExport: expected EXISTS in query, got: %s", sql)
+		}
+	})
+
+	t.Run("WorkoutLaps", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutActivities.NameExpr()),
+			SelectWhere.HealthWorkoutActivities.R.HasWorkoutLaps(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutLaps: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutLaps: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
+// TestHealthWorkoutExportHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestHealthWorkoutExportHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("WorkoutActivities", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutExports.NameExpr()),
+			SelectWhere.HealthWorkoutExports.R.HasWorkoutActivities(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutActivities: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutActivities: expected EXISTS in query, got: %s", sql)
+		}
+	})
+
+	t.Run("RecordWorkout", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutExports.NameExpr()),
+			SelectWhere.HealthWorkoutExports.R.HasRecordWorkout(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasRecordWorkout: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasRecordWorkout: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
+// TestHealthWorkoutLapHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestHealthWorkoutLapHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("WorkoutActivity", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutLaps.NameExpr()),
+			SelectWhere.HealthWorkoutLaps.R.HasWorkoutActivity(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutActivity: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutActivity: expected EXISTS in query, got: %s", sql)
+		}
+	})
+
+	t.Run("WorkoutTracks", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutLaps.NameExpr()),
+			SelectWhere.HealthWorkoutLaps.R.HasWorkoutTracks(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutTracks: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutTracks: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
+// TestHealthWorkoutRoutePointHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestHealthWorkoutRoutePointHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("WorkoutTrack", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutRoutePoints.NameExpr()),
+			SelectWhere.HealthWorkoutRoutePoints.R.HasWorkoutTrack(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutTrack: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutTrack: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
+// TestHealthWorkoutTrackHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestHealthWorkoutTrackHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("WorkoutRoutePoints", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutTracks.NameExpr()),
+			SelectWhere.HealthWorkoutTracks.R.HasWorkoutRoutePoints(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutRoutePoints: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutRoutePoints: expected EXISTS in query, got: %s", sql)
+		}
+	})
+
+	t.Run("WorkoutLap", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkoutTracks.NameExpr()),
+			SelectWhere.HealthWorkoutTracks.R.HasWorkoutLap(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasWorkoutLap: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasWorkoutLap: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
 // TestHealthWorkoutHasRelationsEmitExists verifies that every generated
 // Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
 // an INNER JOIN, so the parent rows are never multiplied.
 func TestHealthWorkoutHasRelationsEmitExists(t *testing.T) {
 	ctx := context.Background()
+
+	t.Run("RecordWorkoutExports", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkouts.NameExpr()),
+			SelectWhere.HealthWorkouts.R.HasRecordWorkoutExports(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasRecordWorkoutExports: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasRecordWorkoutExports: expected EXISTS in query, got: %s", sql)
+		}
+	})
 
 	t.Run("Record", func(t *testing.T) {
 		q := psql.Select(
@@ -3133,6 +3308,20 @@ func TestHealthWorkoutHasRelationsEmitExists(t *testing.T) {
 			t.Errorf("HasRecordWorkoutsSplits: expected EXISTS in query, got: %s", sql)
 		}
 	})
+
+	t.Run("RecordFailedExports", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(HealthWorkouts.NameExpr()),
+			SelectWhere.HealthWorkouts.R.HasRecordFailedExports(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasRecordFailedExports: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasRecordFailedExports: expected EXISTS in query, got: %s", sql)
+		}
+	})
 }
 
 // TestHealthWorkoutsExerciseEventHasRelationsEmitExists verifies that every generated
@@ -3187,6 +3376,27 @@ func TestHealthWorkoutsSplitHasRelationsEmitExists(t *testing.T) {
 		q := psql.Select(
 			sm.From(HealthWorkoutsSplits.NameExpr()),
 			SelectWhere.HealthWorkoutsSplits.R.HasRecordWorkout(),
+		)
+		sql, _, err := bob.Build(ctx, q)
+		if err != nil {
+			t.Fatalf("HasRecordWorkout: build error: %v", err)
+		}
+		if !strings.Contains(sql, "EXISTS") {
+			t.Errorf("HasRecordWorkout: expected EXISTS in query, got: %s", sql)
+		}
+	})
+}
+
+// TestIngestFailedExportHasRelationsEmitExists verifies that every generated
+// Has{Rel} helper produces a correlated EXISTS subquery (semi-join) rather than
+// an INNER JOIN, so the parent rows are never multiplied.
+func TestIngestFailedExportHasRelationsEmitExists(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("RecordWorkout", func(t *testing.T) {
+		q := psql.Select(
+			sm.From(IngestFailedExports.NameExpr()),
+			SelectWhere.IngestFailedExports.R.HasRecordWorkout(),
 		)
 		sql, _, err := bob.Build(ctx, q)
 		if err != nil {

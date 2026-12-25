@@ -2008,10 +2008,193 @@ func TestHealthSleepSessionPreloadCountMethod(t *testing.T) {
 	_ = m.PreloadCount("RecordSleepSessionsSummaryStagesSummaries", 0)
 }
 
+// Test that HealthWorkoutActivity has a C field with count pointers for to-many relationships
+func TestHealthWorkoutActivityCountStruct(t *testing.T) {
+	var m HealthWorkoutActivity
+	_ = m.C // Verify C field exists
+
+	// Verify WorkoutLaps count field exists and is *int64
+	var _ *int64 = m.C.WorkoutLaps
+}
+
+// Test that HealthWorkoutActivity has LoadCount methods for to-many relationships
+func TestHealthWorkoutActivityLoadCountMethods(t *testing.T) {
+	var m *HealthWorkoutActivity
+	var ms HealthWorkoutActivitySlice
+	ctx := context.Background()
+
+	// Verify LoadCountWorkoutLaps method exists on single model
+	_ = m.LoadCountWorkoutLaps(ctx, nil)
+
+	// Verify LoadCountWorkoutLaps method exists on slice
+	_ = ms.LoadCountWorkoutLaps(ctx, nil)
+}
+
+// Test that SelectThenLoadCount has HealthWorkoutActivity with methods for to-many relationships
+func TestSelectThenLoadCountHealthWorkoutActivity(t *testing.T) {
+	_ = SelectThenLoadCount.HealthWorkoutActivity
+
+	// Verify WorkoutLaps loader exists
+	_ = SelectThenLoadCount.HealthWorkoutActivity.WorkoutLaps
+}
+
+// Test that PreloadCount has HealthWorkoutActivity with methods for to-many relationships
+func TestPreloadCountHealthWorkoutActivity(t *testing.T) {
+	_ = PreloadCount.HealthWorkoutActivity
+
+	// Verify WorkoutLaps preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkoutActivity.WorkoutLaps()
+}
+
+// Test that HealthWorkoutActivity has PreloadCount method
+func TestHealthWorkoutActivityPreloadCountMethod(t *testing.T) {
+	var m *HealthWorkoutActivity
+
+	_ = m.PreloadCount("WorkoutLaps", 0)
+}
+
+// Test that HealthWorkoutExport has a C field with count pointers for to-many relationships
+func TestHealthWorkoutExportCountStruct(t *testing.T) {
+	var m HealthWorkoutExport
+	_ = m.C // Verify C field exists
+
+	// Verify WorkoutActivities count field exists and is *int64
+	var _ *int64 = m.C.WorkoutActivities
+}
+
+// Test that HealthWorkoutExport has LoadCount methods for to-many relationships
+func TestHealthWorkoutExportLoadCountMethods(t *testing.T) {
+	var m *HealthWorkoutExport
+	var ms HealthWorkoutExportSlice
+	ctx := context.Background()
+
+	// Verify LoadCountWorkoutActivities method exists on single model
+	_ = m.LoadCountWorkoutActivities(ctx, nil)
+
+	// Verify LoadCountWorkoutActivities method exists on slice
+	_ = ms.LoadCountWorkoutActivities(ctx, nil)
+}
+
+// Test that SelectThenLoadCount has HealthWorkoutExport with methods for to-many relationships
+func TestSelectThenLoadCountHealthWorkoutExport(t *testing.T) {
+	_ = SelectThenLoadCount.HealthWorkoutExport
+
+	// Verify WorkoutActivities loader exists
+	_ = SelectThenLoadCount.HealthWorkoutExport.WorkoutActivities
+}
+
+// Test that PreloadCount has HealthWorkoutExport with methods for to-many relationships
+func TestPreloadCountHealthWorkoutExport(t *testing.T) {
+	_ = PreloadCount.HealthWorkoutExport
+
+	// Verify WorkoutActivities preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkoutExport.WorkoutActivities()
+}
+
+// Test that HealthWorkoutExport has PreloadCount method
+func TestHealthWorkoutExportPreloadCountMethod(t *testing.T) {
+	var m *HealthWorkoutExport
+
+	_ = m.PreloadCount("WorkoutActivities", 0)
+}
+
+// Test that HealthWorkoutLap has a C field with count pointers for to-many relationships
+func TestHealthWorkoutLapCountStruct(t *testing.T) {
+	var m HealthWorkoutLap
+	_ = m.C // Verify C field exists
+
+	// Verify WorkoutTracks count field exists and is *int64
+	var _ *int64 = m.C.WorkoutTracks
+}
+
+// Test that HealthWorkoutLap has LoadCount methods for to-many relationships
+func TestHealthWorkoutLapLoadCountMethods(t *testing.T) {
+	var m *HealthWorkoutLap
+	var ms HealthWorkoutLapSlice
+	ctx := context.Background()
+
+	// Verify LoadCountWorkoutTracks method exists on single model
+	_ = m.LoadCountWorkoutTracks(ctx, nil)
+
+	// Verify LoadCountWorkoutTracks method exists on slice
+	_ = ms.LoadCountWorkoutTracks(ctx, nil)
+}
+
+// Test that SelectThenLoadCount has HealthWorkoutLap with methods for to-many relationships
+func TestSelectThenLoadCountHealthWorkoutLap(t *testing.T) {
+	_ = SelectThenLoadCount.HealthWorkoutLap
+
+	// Verify WorkoutTracks loader exists
+	_ = SelectThenLoadCount.HealthWorkoutLap.WorkoutTracks
+}
+
+// Test that PreloadCount has HealthWorkoutLap with methods for to-many relationships
+func TestPreloadCountHealthWorkoutLap(t *testing.T) {
+	_ = PreloadCount.HealthWorkoutLap
+
+	// Verify WorkoutTracks preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkoutLap.WorkoutTracks()
+}
+
+// Test that HealthWorkoutLap has PreloadCount method
+func TestHealthWorkoutLapPreloadCountMethod(t *testing.T) {
+	var m *HealthWorkoutLap
+
+	_ = m.PreloadCount("WorkoutTracks", 0)
+}
+
+// Test that HealthWorkoutTrack has a C field with count pointers for to-many relationships
+func TestHealthWorkoutTrackCountStruct(t *testing.T) {
+	var m HealthWorkoutTrack
+	_ = m.C // Verify C field exists
+
+	// Verify WorkoutRoutePoints count field exists and is *int64
+	var _ *int64 = m.C.WorkoutRoutePoints
+}
+
+// Test that HealthWorkoutTrack has LoadCount methods for to-many relationships
+func TestHealthWorkoutTrackLoadCountMethods(t *testing.T) {
+	var m *HealthWorkoutTrack
+	var ms HealthWorkoutTrackSlice
+	ctx := context.Background()
+
+	// Verify LoadCountWorkoutRoutePoints method exists on single model
+	_ = m.LoadCountWorkoutRoutePoints(ctx, nil)
+
+	// Verify LoadCountWorkoutRoutePoints method exists on slice
+	_ = ms.LoadCountWorkoutRoutePoints(ctx, nil)
+}
+
+// Test that SelectThenLoadCount has HealthWorkoutTrack with methods for to-many relationships
+func TestSelectThenLoadCountHealthWorkoutTrack(t *testing.T) {
+	_ = SelectThenLoadCount.HealthWorkoutTrack
+
+	// Verify WorkoutRoutePoints loader exists
+	_ = SelectThenLoadCount.HealthWorkoutTrack.WorkoutRoutePoints
+}
+
+// Test that PreloadCount has HealthWorkoutTrack with methods for to-many relationships
+func TestPreloadCountHealthWorkoutTrack(t *testing.T) {
+	_ = PreloadCount.HealthWorkoutTrack
+
+	// Verify WorkoutRoutePoints preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkoutTrack.WorkoutRoutePoints()
+}
+
+// Test that HealthWorkoutTrack has PreloadCount method
+func TestHealthWorkoutTrackPreloadCountMethod(t *testing.T) {
+	var m *HealthWorkoutTrack
+
+	_ = m.PreloadCount("WorkoutRoutePoints", 0)
+}
+
 // Test that HealthWorkout has a C field with count pointers for to-many relationships
 func TestHealthWorkoutCountStruct(t *testing.T) {
 	var m HealthWorkout
 	_ = m.C // Verify C field exists
+
+	// Verify RecordWorkoutExports count field exists and is *int64
+	var _ *int64 = m.C.RecordWorkoutExports
 
 	// Verify RecordWorkoutsExerciseEvents count field exists and is *int64
 	var _ *int64 = m.C.RecordWorkoutsExerciseEvents
@@ -2021,6 +2204,9 @@ func TestHealthWorkoutCountStruct(t *testing.T) {
 
 	// Verify RecordWorkoutsSplits count field exists and is *int64
 	var _ *int64 = m.C.RecordWorkoutsSplits
+
+	// Verify RecordFailedExports count field exists and is *int64
+	var _ *int64 = m.C.RecordFailedExports
 }
 
 // Test that HealthWorkout has LoadCount methods for to-many relationships
@@ -2028,6 +2214,12 @@ func TestHealthWorkoutLoadCountMethods(t *testing.T) {
 	var m *HealthWorkout
 	var ms HealthWorkoutSlice
 	ctx := context.Background()
+
+	// Verify LoadCountRecordWorkoutExports method exists on single model
+	_ = m.LoadCountRecordWorkoutExports(ctx, nil)
+
+	// Verify LoadCountRecordWorkoutExports method exists on slice
+	_ = ms.LoadCountRecordWorkoutExports(ctx, nil)
 
 	// Verify LoadCountRecordWorkoutsExerciseEvents method exists on single model
 	_ = m.LoadCountRecordWorkoutsExerciseEvents(ctx, nil)
@@ -2046,11 +2238,20 @@ func TestHealthWorkoutLoadCountMethods(t *testing.T) {
 
 	// Verify LoadCountRecordWorkoutsSplits method exists on slice
 	_ = ms.LoadCountRecordWorkoutsSplits(ctx, nil)
+
+	// Verify LoadCountRecordFailedExports method exists on single model
+	_ = m.LoadCountRecordFailedExports(ctx, nil)
+
+	// Verify LoadCountRecordFailedExports method exists on slice
+	_ = ms.LoadCountRecordFailedExports(ctx, nil)
 }
 
 // Test that SelectThenLoadCount has HealthWorkout with methods for to-many relationships
 func TestSelectThenLoadCountHealthWorkout(t *testing.T) {
 	_ = SelectThenLoadCount.HealthWorkout
+
+	// Verify RecordWorkoutExports loader exists
+	_ = SelectThenLoadCount.HealthWorkout.RecordWorkoutExports
 
 	// Verify RecordWorkoutsExerciseEvents loader exists
 	_ = SelectThenLoadCount.HealthWorkout.RecordWorkoutsExerciseEvents
@@ -2060,11 +2261,17 @@ func TestSelectThenLoadCountHealthWorkout(t *testing.T) {
 
 	// Verify RecordWorkoutsSplits loader exists
 	_ = SelectThenLoadCount.HealthWorkout.RecordWorkoutsSplits
+
+	// Verify RecordFailedExports loader exists
+	_ = SelectThenLoadCount.HealthWorkout.RecordFailedExports
 }
 
 // Test that PreloadCount has HealthWorkout with methods for to-many relationships
 func TestPreloadCountHealthWorkout(t *testing.T) {
 	_ = PreloadCount.HealthWorkout
+
+	// Verify RecordWorkoutExports preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkout.RecordWorkoutExports()
 
 	// Verify RecordWorkoutsExerciseEvents preloader exists and returns a Preloader
 	_ = PreloadCount.HealthWorkout.RecordWorkoutsExerciseEvents()
@@ -2074,17 +2281,24 @@ func TestPreloadCountHealthWorkout(t *testing.T) {
 
 	// Verify RecordWorkoutsSplits preloader exists and returns a Preloader
 	_ = PreloadCount.HealthWorkout.RecordWorkoutsSplits()
+
+	// Verify RecordFailedExports preloader exists and returns a Preloader
+	_ = PreloadCount.HealthWorkout.RecordFailedExports()
 }
 
 // Test that HealthWorkout has PreloadCount method
 func TestHealthWorkoutPreloadCountMethod(t *testing.T) {
 	var m *HealthWorkout
 
+	_ = m.PreloadCount("RecordWorkoutExports", 0)
+
 	_ = m.PreloadCount("RecordWorkoutsExerciseEvents", 0)
 
 	_ = m.PreloadCount("RecordWorkoutsSplitSummaries", 0)
 
 	_ = m.PreloadCount("RecordWorkoutsSplits", 0)
+
+	_ = m.PreloadCount("RecordFailedExports", 0)
 }
 
 // Test that OpsStream has a C field with count pointers for to-many relationships

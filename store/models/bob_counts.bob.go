@@ -39,6 +39,10 @@ type preloadCounts struct {
 	HealthRecord                                  healthRecordCountPreloader
 	HealthSkinTemperatureSample                   healthSkinTemperatureSampleCountPreloader
 	HealthSleepSession                            healthSleepSessionCountPreloader
+	HealthWorkoutActivity                         healthWorkoutActivityCountPreloader
+	HealthWorkoutExport                           healthWorkoutExportCountPreloader
+	HealthWorkoutLap                              healthWorkoutLapCountPreloader
+	HealthWorkoutTrack                            healthWorkoutTrackCountPreloader
 	HealthWorkout                                 healthWorkoutCountPreloader
 	OpsStream                                     opsStreamCountPreloader
 }
@@ -63,6 +67,10 @@ func getPreloadCount() preloadCounts {
 		HealthRecord:                                  buildHealthRecordCountPreloader(),
 		HealthSkinTemperatureSample:                   buildHealthSkinTemperatureSampleCountPreloader(),
 		HealthSleepSession:                            buildHealthSleepSessionCountPreloader(),
+		HealthWorkoutActivity:                         buildHealthWorkoutActivityCountPreloader(),
+		HealthWorkoutExport:                           buildHealthWorkoutExportCountPreloader(),
+		HealthWorkoutLap:                              buildHealthWorkoutLapCountPreloader(),
+		HealthWorkoutTrack:                            buildHealthWorkoutTrackCountPreloader(),
 		HealthWorkout:                                 buildHealthWorkoutCountPreloader(),
 		OpsStream:                                     buildOpsStreamCountPreloader(),
 	}
@@ -87,6 +95,10 @@ type thenLoadCounts[Q orm.Loadable] struct {
 	HealthRecord                                  healthRecordCountThenLoader[Q]
 	HealthSkinTemperatureSample                   healthSkinTemperatureSampleCountThenLoader[Q]
 	HealthSleepSession                            healthSleepSessionCountThenLoader[Q]
+	HealthWorkoutActivity                         healthWorkoutActivityCountThenLoader[Q]
+	HealthWorkoutExport                           healthWorkoutExportCountThenLoader[Q]
+	HealthWorkoutLap                              healthWorkoutLapCountThenLoader[Q]
+	HealthWorkoutTrack                            healthWorkoutTrackCountThenLoader[Q]
 	HealthWorkout                                 healthWorkoutCountThenLoader[Q]
 	OpsStream                                     opsStreamCountThenLoader[Q]
 }
@@ -111,6 +123,10 @@ func getThenLoadCount[Q orm.Loadable]() thenLoadCounts[Q] {
 		HealthRecord:                                  buildHealthRecordCountThenLoader[Q](),
 		HealthSkinTemperatureSample:                   buildHealthSkinTemperatureSampleCountThenLoader[Q](),
 		HealthSleepSession:                            buildHealthSleepSessionCountThenLoader[Q](),
+		HealthWorkoutActivity:                         buildHealthWorkoutActivityCountThenLoader[Q](),
+		HealthWorkoutExport:                           buildHealthWorkoutExportCountThenLoader[Q](),
+		HealthWorkoutLap:                              buildHealthWorkoutLapCountThenLoader[Q](),
+		HealthWorkoutTrack:                            buildHealthWorkoutTrackCountThenLoader[Q](),
 		HealthWorkout:                                 buildHealthWorkoutCountThenLoader[Q](),
 		OpsStream:                                     buildOpsStreamCountThenLoader[Q](),
 	}

@@ -104,10 +104,16 @@ type preloaders struct {
 	HealthVo2MaxMeasurement                                      healthVo2MaxMeasurementPreloader
 	HealthWeightMeasurement                                      healthWeightMeasurementPreloader
 	HealthWeightMeasurementsAggregate                            healthWeightMeasurementsAggregatePreloader
+	HealthWorkoutActivity                                        healthWorkoutActivityPreloader
+	HealthWorkoutExport                                          healthWorkoutExportPreloader
+	HealthWorkoutLap                                             healthWorkoutLapPreloader
+	HealthWorkoutRoutePoint                                      healthWorkoutRoutePointPreloader
+	HealthWorkoutTrack                                           healthWorkoutTrackPreloader
 	HealthWorkout                                                healthWorkoutPreloader
 	HealthWorkoutsExerciseEvent                                  healthWorkoutsExerciseEventPreloader
 	HealthWorkoutsSplitSummary                                   healthWorkoutsSplitSummaryPreloader
 	HealthWorkoutsSplit                                          healthWorkoutsSplitPreloader
+	IngestFailedExport                                           ingestFailedExportPreloader
 	IngestRecord                                                 ingestRecordPreloader
 	OpsCoverage                                                  opsCoveragePreloader
 	OpsStream                                                    opsStreamPreloader
@@ -202,10 +208,16 @@ func getPreloaders() preloaders {
 		HealthVo2MaxMeasurement:                                      buildHealthVo2MaxMeasurementPreloader(),
 		HealthWeightMeasurement:                                      buildHealthWeightMeasurementPreloader(),
 		HealthWeightMeasurementsAggregate:                            buildHealthWeightMeasurementsAggregatePreloader(),
+		HealthWorkoutActivity:                                        buildHealthWorkoutActivityPreloader(),
+		HealthWorkoutExport:                                          buildHealthWorkoutExportPreloader(),
+		HealthWorkoutLap:                                             buildHealthWorkoutLapPreloader(),
+		HealthWorkoutRoutePoint:                                      buildHealthWorkoutRoutePointPreloader(),
+		HealthWorkoutTrack:                                           buildHealthWorkoutTrackPreloader(),
 		HealthWorkout:                                                buildHealthWorkoutPreloader(),
 		HealthWorkoutsExerciseEvent:                                  buildHealthWorkoutsExerciseEventPreloader(),
 		HealthWorkoutsSplitSummary:                                   buildHealthWorkoutsSplitSummaryPreloader(),
 		HealthWorkoutsSplit:                                          buildHealthWorkoutsSplitPreloader(),
+		IngestFailedExport:                                           buildIngestFailedExportPreloader(),
 		IngestRecord:                                                 buildIngestRecordPreloader(),
 		OpsCoverage:                                                  buildOpsCoveragePreloader(),
 		OpsStream:                                                    buildOpsStreamPreloader(),
@@ -306,10 +318,16 @@ type thenLoaders[Q orm.Loadable] struct {
 	HealthVo2MaxMeasurement                                      healthVo2MaxMeasurementThenLoader[Q]
 	HealthWeightMeasurement                                      healthWeightMeasurementThenLoader[Q]
 	HealthWeightMeasurementsAggregate                            healthWeightMeasurementsAggregateThenLoader[Q]
+	HealthWorkoutActivity                                        healthWorkoutActivityThenLoader[Q]
+	HealthWorkoutExport                                          healthWorkoutExportThenLoader[Q]
+	HealthWorkoutLap                                             healthWorkoutLapThenLoader[Q]
+	HealthWorkoutRoutePoint                                      healthWorkoutRoutePointThenLoader[Q]
+	HealthWorkoutTrack                                           healthWorkoutTrackThenLoader[Q]
 	HealthWorkout                                                healthWorkoutThenLoader[Q]
 	HealthWorkoutsExerciseEvent                                  healthWorkoutsExerciseEventThenLoader[Q]
 	HealthWorkoutsSplitSummary                                   healthWorkoutsSplitSummaryThenLoader[Q]
 	HealthWorkoutsSplit                                          healthWorkoutsSplitThenLoader[Q]
+	IngestFailedExport                                           ingestFailedExportThenLoader[Q]
 	IngestRecord                                                 ingestRecordThenLoader[Q]
 	OpsCoverage                                                  opsCoverageThenLoader[Q]
 	OpsStream                                                    opsStreamThenLoader[Q]
@@ -404,10 +422,16 @@ func getThenLoaders[Q orm.Loadable]() thenLoaders[Q] {
 		HealthVo2MaxMeasurement:                                      buildHealthVo2MaxMeasurementThenLoader[Q](),
 		HealthWeightMeasurement:                                      buildHealthWeightMeasurementThenLoader[Q](),
 		HealthWeightMeasurementsAggregate:                            buildHealthWeightMeasurementsAggregateThenLoader[Q](),
+		HealthWorkoutActivity:                                        buildHealthWorkoutActivityThenLoader[Q](),
+		HealthWorkoutExport:                                          buildHealthWorkoutExportThenLoader[Q](),
+		HealthWorkoutLap:                                             buildHealthWorkoutLapThenLoader[Q](),
+		HealthWorkoutRoutePoint:                                      buildHealthWorkoutRoutePointThenLoader[Q](),
+		HealthWorkoutTrack:                                           buildHealthWorkoutTrackThenLoader[Q](),
 		HealthWorkout:                                                buildHealthWorkoutThenLoader[Q](),
 		HealthWorkoutsExerciseEvent:                                  buildHealthWorkoutsExerciseEventThenLoader[Q](),
 		HealthWorkoutsSplitSummary:                                   buildHealthWorkoutsSplitSummaryThenLoader[Q](),
 		HealthWorkoutsSplit:                                          buildHealthWorkoutsSplitThenLoader[Q](),
+		IngestFailedExport:                                           buildIngestFailedExportThenLoader[Q](),
 		IngestRecord:                                                 buildIngestRecordThenLoader[Q](),
 		OpsCoverage:                                                  buildOpsCoverageThenLoader[Q](),
 		OpsStream:                                                    buildOpsStreamThenLoader[Q](),

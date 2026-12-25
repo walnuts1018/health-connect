@@ -97,10 +97,12 @@ type HealthWorkoutsQuery = *psql.ViewQuery[*HealthWorkout, HealthWorkoutSlice]
 
 // healthWorkoutR is where relationships are stored.
 type healthWorkoutR struct {
+	RecordWorkoutExports         HealthWorkoutExportSlice         // health.workout_exports.workout_exports_record_id_fkey
 	Record                       *HealthRecord                    // health.workouts.workouts_record_id_kind_fkey
 	RecordWorkoutsExerciseEvents HealthWorkoutsExerciseEventSlice // health.workouts_exercise_events.workouts_exercise_events_record_id_fkey
 	RecordWorkoutsSplitSummaries HealthWorkoutsSplitSummarySlice  // health.workouts_split_summaries.workouts_split_summaries_record_id_fkey
 	RecordWorkoutsSplits         HealthWorkoutsSplitSlice         // health.workouts_splits.workouts_splits_record_id_fkey
+	RecordFailedExports          IngestFailedExportSlice          // ingest.failed_exports.failed_exports_record_id_fkey
 	// Loaded reports whether each relationship has been loaded.
 	// A relationship's bool is set by Load*, Preload, ThenLoad, factory builds,
 	// and to-one Attach/Insert operations. To-many Attach/Insert operations leave it unchanged.
@@ -109,10 +111,12 @@ type healthWorkoutR struct {
 
 // healthWorkoutRLoaded tracks which relationships on HealthWorkout have been loaded.
 type healthWorkoutRLoaded struct {
+	RecordWorkoutExports         bool // health.workout_exports.workout_exports_record_id_fkey
 	Record                       bool // health.workouts.workouts_record_id_kind_fkey
 	RecordWorkoutsExerciseEvents bool // health.workouts_exercise_events.workouts_exercise_events_record_id_fkey
 	RecordWorkoutsSplitSummaries bool // health.workouts_split_summaries.workouts_split_summaries_record_id_fkey
 	RecordWorkoutsSplits         bool // health.workouts_splits.workouts_splits_record_id_fkey
+	RecordFailedExports          bool // ingest.failed_exports.failed_exports_record_id_fkey
 }
 
 func buildHealthWorkoutColumns(tableName string) healthWorkoutColumns {
@@ -1975,6 +1979,29 @@ func (o HealthWorkoutSlice) ReloadAll(ctx context.Context, exec bob.Executor) er
 	return nil
 }
 
+// RecordWorkoutExports starts a query for related objects on health.workout_exports
+func (o *HealthWorkout) RecordWorkoutExports(mods ...bob.Mod[*dialect.SelectQuery]) HealthWorkoutExportsQuery {
+	return HealthWorkoutExports.Query(append(mods,
+		sm.Where(HealthWorkoutExports.Columns.RecordID.EQ(psql.Arg(o.RecordID))),
+	)...)
+}
+
+func (os HealthWorkoutSlice) RecordWorkoutExports(mods ...bob.Mod[*dialect.SelectQuery]) HealthWorkoutExportsQuery {
+	pkRecordID := make(pgtypes.Array[int64], 0, len(os))
+
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		pkRecordID = append(pkRecordID, o.RecordID)
+	}
+	PKArgExpr := psql.Any(psql.Cast(psql.Arg(pkRecordID), "bigint[]"))
+
+	return HealthWorkoutExports.Query(append(mods,
+		sm.Where(HealthWorkoutExports.Columns.RecordID.EQ(PKArgExpr)),
+	)...)
+}
+
 // Record starts a query for related objects on health.records
 func (o *HealthWorkout) Record(mods ...bob.Mod[*dialect.SelectQuery]) HealthRecordsQuery {
 	return HealthRecords.Query(append(mods,
@@ -2071,6 +2098,99 @@ func (os HealthWorkoutSlice) RecordWorkoutsSplits(mods ...bob.Mod[*dialect.Selec
 	return HealthWorkoutsSplits.Query(append(mods,
 		sm.Where(HealthWorkoutsSplits.Columns.RecordID.EQ(PKArgExpr)),
 	)...)
+}
+
+// RecordFailedExports starts a query for related objects on ingest.failed_exports
+func (o *HealthWorkout) RecordFailedExports(mods ...bob.Mod[*dialect.SelectQuery]) IngestFailedExportsQuery {
+	return IngestFailedExports.Query(append(mods,
+		sm.Where(IngestFailedExports.Columns.RecordID.EQ(psql.Arg(o.RecordID))),
+	)...)
+}
+
+func (os HealthWorkoutSlice) RecordFailedExports(mods ...bob.Mod[*dialect.SelectQuery]) IngestFailedExportsQuery {
+	pkRecordID := make(pgtypes.Array[int64], 0, len(os))
+
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		pkRecordID = append(pkRecordID, o.RecordID)
+	}
+	PKArgExpr := psql.Any(psql.Cast(psql.Arg(pkRecordID), "bigint[]"))
+
+	return IngestFailedExports.Query(append(mods,
+		sm.Where(IngestFailedExports.Columns.RecordID.EQ(PKArgExpr)),
+	)...)
+}
+
+func insertHealthWorkoutRecordWorkoutExports0(ctx context.Context, exec bob.Executor, healthWorkoutExports1 []*HealthWorkoutExportSetter, healthWorkout0 *HealthWorkout) (HealthWorkoutExportSlice, error) {
+	for i := range healthWorkoutExports1 {
+		healthWorkoutExports1[i].RecordID = omit.From(healthWorkout0.RecordID)
+	}
+
+	ret, err := HealthWorkoutExports.Insert(bob.ToMods(healthWorkoutExports1...)).All(ctx, exec)
+	if err != nil {
+		return ret, fmt.Errorf("insertHealthWorkoutRecordWorkoutExports0: %w", err)
+	}
+
+	return ret, nil
+}
+
+func attachHealthWorkoutRecordWorkoutExports0(ctx context.Context, exec bob.Executor, count int, healthWorkoutExports1 HealthWorkoutExportSlice, healthWorkout0 *HealthWorkout) (HealthWorkoutExportSlice, error) {
+	setter := &HealthWorkoutExportSetter{
+		RecordID: omit.From(healthWorkout0.RecordID),
+	}
+
+	err := healthWorkoutExports1.UpdateAll(ctx, exec, *setter)
+	if err != nil {
+		return nil, fmt.Errorf("attachHealthWorkoutRecordWorkoutExports0: %w", err)
+	}
+
+	return healthWorkoutExports1, nil
+}
+
+func (healthWorkout0 *HealthWorkout) InsertRecordWorkoutExports(ctx context.Context, exec bob.Executor, related ...*HealthWorkoutExportSetter) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+
+	healthWorkoutExports1, err := insertHealthWorkoutRecordWorkoutExports0(ctx, exec, related, healthWorkout0)
+	if err != nil {
+		return err
+	}
+
+	healthWorkout0.R.RecordWorkoutExports = append(healthWorkout0.R.RecordWorkoutExports, healthWorkoutExports1...)
+
+	for _, rel := range healthWorkoutExports1 {
+		rel.R.RecordWorkout = healthWorkout0
+		rel.R.Loaded.RecordWorkout = true
+	}
+	return nil
+}
+
+func (healthWorkout0 *HealthWorkout) AttachRecordWorkoutExports(ctx context.Context, exec bob.Executor, related ...*HealthWorkoutExport) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+	healthWorkoutExports1 := HealthWorkoutExportSlice(related)
+
+	_, err = attachHealthWorkoutRecordWorkoutExports0(ctx, exec, len(related), healthWorkoutExports1, healthWorkout0)
+	if err != nil {
+		return err
+	}
+
+	healthWorkout0.R.RecordWorkoutExports = append(healthWorkout0.R.RecordWorkoutExports, healthWorkoutExports1...)
+
+	for _, rel := range related {
+		rel.R.RecordWorkout = healthWorkout0
+		rel.R.Loaded.RecordWorkout = true
+	}
+
+	return nil
 }
 
 func attachHealthWorkoutRecord0(ctx context.Context, exec bob.Executor, count int, healthWorkout0 *HealthWorkout, healthRecord1 *HealthRecord) (*HealthWorkout, error) {
@@ -2334,6 +2454,76 @@ func (healthWorkout0 *HealthWorkout) AttachRecordWorkoutsSplits(ctx context.Cont
 	return nil
 }
 
+func insertHealthWorkoutRecordFailedExports0(ctx context.Context, exec bob.Executor, ingestFailedExports1 []*IngestFailedExportSetter, healthWorkout0 *HealthWorkout) (IngestFailedExportSlice, error) {
+	for i := range ingestFailedExports1 {
+		ingestFailedExports1[i].RecordID = omit.From(healthWorkout0.RecordID)
+	}
+
+	ret, err := IngestFailedExports.Insert(bob.ToMods(ingestFailedExports1...)).All(ctx, exec)
+	if err != nil {
+		return ret, fmt.Errorf("insertHealthWorkoutRecordFailedExports0: %w", err)
+	}
+
+	return ret, nil
+}
+
+func attachHealthWorkoutRecordFailedExports0(ctx context.Context, exec bob.Executor, count int, ingestFailedExports1 IngestFailedExportSlice, healthWorkout0 *HealthWorkout) (IngestFailedExportSlice, error) {
+	setter := &IngestFailedExportSetter{
+		RecordID: omit.From(healthWorkout0.RecordID),
+	}
+
+	err := ingestFailedExports1.UpdateAll(ctx, exec, *setter)
+	if err != nil {
+		return nil, fmt.Errorf("attachHealthWorkoutRecordFailedExports0: %w", err)
+	}
+
+	return ingestFailedExports1, nil
+}
+
+func (healthWorkout0 *HealthWorkout) InsertRecordFailedExports(ctx context.Context, exec bob.Executor, related ...*IngestFailedExportSetter) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+
+	ingestFailedExports1, err := insertHealthWorkoutRecordFailedExports0(ctx, exec, related, healthWorkout0)
+	if err != nil {
+		return err
+	}
+
+	healthWorkout0.R.RecordFailedExports = append(healthWorkout0.R.RecordFailedExports, ingestFailedExports1...)
+
+	for _, rel := range ingestFailedExports1 {
+		rel.R.RecordWorkout = healthWorkout0
+		rel.R.Loaded.RecordWorkout = true
+	}
+	return nil
+}
+
+func (healthWorkout0 *HealthWorkout) AttachRecordFailedExports(ctx context.Context, exec bob.Executor, related ...*IngestFailedExport) error {
+	if len(related) == 0 {
+		return nil
+	}
+
+	var err error
+	ingestFailedExports1 := IngestFailedExportSlice(related)
+
+	_, err = attachHealthWorkoutRecordFailedExports0(ctx, exec, len(related), ingestFailedExports1, healthWorkout0)
+	if err != nil {
+		return err
+	}
+
+	healthWorkout0.R.RecordFailedExports = append(healthWorkout0.R.RecordFailedExports, ingestFailedExports1...)
+
+	for _, rel := range related {
+		rel.R.RecordWorkout = healthWorkout0
+		rel.R.Loaded.RecordWorkout = true
+	}
+
+	return nil
+}
+
 type healthWorkoutWhere[Q psql.Filterable] struct {
 	cols                                                    healthWorkoutColumns
 	RecordID                                                psql.WhereMod[Q, int64]
@@ -2459,6 +2649,20 @@ type healthWorkoutWhereR[Q psql.Filterable] struct {
 	cols healthWorkoutColumns
 }
 
+// HasRecordWorkoutExports filters parents that have a matching RecordWorkoutExports using a
+// correlated EXISTS subquery (semi-join). Unlike an INNER JOIN it does not
+// multiply parent rows, so no DISTINCT is needed. The optional filters are
+// applied to the subquery (i.e. to HealthWorkoutExports).
+func (w healthWorkoutWhereR[Q]) HasRecordWorkoutExports(filters ...bob.Mod[*dialect.SelectQuery]) mods.Where[Q] {
+	q := psql.Select(
+		sm.Columns(psql.Raw("1")),
+		sm.From(HealthWorkoutExports.NameExpr()),
+		sm.Where(HealthWorkoutExports.Columns.RecordID.EQ(w.cols.RecordID)),
+	)
+	q.Apply(filters...)
+	return mods.Where[Q]{E: psql.Exists(q)}
+}
+
 // HasRecord filters parents that have a matching Record using a
 // correlated EXISTS subquery (semi-join). Unlike an INNER JOIN it does not
 // multiply parent rows, so no DISTINCT is needed. The optional filters are
@@ -2511,6 +2715,20 @@ func (w healthWorkoutWhereR[Q]) HasRecordWorkoutsSplits(filters ...bob.Mod[*dial
 		sm.Columns(psql.Raw("1")),
 		sm.From(HealthWorkoutsSplits.NameExpr()),
 		sm.Where(HealthWorkoutsSplits.Columns.RecordID.EQ(w.cols.RecordID)),
+	)
+	q.Apply(filters...)
+	return mods.Where[Q]{E: psql.Exists(q)}
+}
+
+// HasRecordFailedExports filters parents that have a matching RecordFailedExports using a
+// correlated EXISTS subquery (semi-join). Unlike an INNER JOIN it does not
+// multiply parent rows, so no DISTINCT is needed. The optional filters are
+// applied to the subquery (i.e. to IngestFailedExports).
+func (w healthWorkoutWhereR[Q]) HasRecordFailedExports(filters ...bob.Mod[*dialect.SelectQuery]) mods.Where[Q] {
+	q := psql.Select(
+		sm.Columns(psql.Raw("1")),
+		sm.From(IngestFailedExports.NameExpr()),
+		sm.Where(IngestFailedExports.Columns.RecordID.EQ(w.cols.RecordID)),
 	)
 	q.Apply(filters...)
 	return mods.Where[Q]{E: psql.Exists(q)}
@@ -2841,6 +3059,22 @@ func (o *HealthWorkout) Preload(name string, retrieved any) error {
 	}
 
 	switch name {
+	case "RecordWorkoutExports":
+		rels, ok := retrieved.(HealthWorkoutExportSlice)
+		if !ok {
+			return fmt.Errorf("healthWorkout cannot load %T as %q", retrieved, name)
+		}
+
+		o.R.RecordWorkoutExports = rels
+		o.R.Loaded.RecordWorkoutExports = true
+
+		for _, rel := range rels {
+			if rel != nil {
+				rel.R.RecordWorkout = o
+				rel.R.Loaded.RecordWorkout = true
+			}
+		}
+		return nil
 	case "Record":
 		rel, ok := retrieved.(*HealthRecord)
 		if !ok {
@@ -2902,6 +3136,22 @@ func (o *HealthWorkout) Preload(name string, retrieved any) error {
 			}
 		}
 		return nil
+	case "RecordFailedExports":
+		rels, ok := retrieved.(IngestFailedExportSlice)
+		if !ok {
+			return fmt.Errorf("healthWorkout cannot load %T as %q", retrieved, name)
+		}
+
+		o.R.RecordFailedExports = rels
+		o.R.Loaded.RecordFailedExports = true
+
+		for _, rel := range rels {
+			if rel != nil {
+				rel.R.RecordWorkout = o
+				rel.R.Loaded.RecordWorkout = true
+			}
+		}
+		return nil
 	default:
 		return fmt.Errorf("healthWorkout has no relationship %q", name)
 	}
@@ -2930,13 +3180,18 @@ func buildHealthWorkoutPreloader() healthWorkoutPreloader {
 }
 
 type healthWorkoutThenLoader[Q orm.Loadable] struct {
+	RecordWorkoutExports         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	Record                       func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsExerciseEvents func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsSplitSummaries func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsSplits         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	RecordFailedExports          func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 }
 
 func buildHealthWorkoutThenLoader[Q orm.Loadable]() healthWorkoutThenLoader[Q] {
+	type RecordWorkoutExportsLoadInterface interface {
+		LoadRecordWorkoutExports(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
 	type RecordLoadInterface interface {
 		LoadRecord(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
 	}
@@ -2949,8 +3204,17 @@ func buildHealthWorkoutThenLoader[Q orm.Loadable]() healthWorkoutThenLoader[Q] {
 	type RecordWorkoutsSplitsLoadInterface interface {
 		LoadRecordWorkoutsSplits(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
 	}
+	type RecordFailedExportsLoadInterface interface {
+		LoadRecordFailedExports(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
 
 	return healthWorkoutThenLoader[Q]{
+		RecordWorkoutExports: thenLoadBuilder[Q](
+			"RecordWorkoutExports",
+			func(ctx context.Context, exec bob.Executor, retrieved RecordWorkoutExportsLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadRecordWorkoutExports(ctx, exec, mods...)
+			},
+		),
 		Record: thenLoadBuilder[Q](
 			"Record",
 			func(ctx context.Context, exec bob.Executor, retrieved RecordLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
@@ -2975,7 +3239,88 @@ func buildHealthWorkoutThenLoader[Q orm.Loadable]() healthWorkoutThenLoader[Q] {
 				return retrieved.LoadRecordWorkoutsSplits(ctx, exec, mods...)
 			},
 		),
+		RecordFailedExports: thenLoadBuilder[Q](
+			"RecordFailedExports",
+			func(ctx context.Context, exec bob.Executor, retrieved RecordFailedExportsLoadInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadRecordFailedExports(ctx, exec, mods...)
+			},
+		),
 	}
+}
+
+// LoadRecordWorkoutExports loads the healthWorkout's RecordWorkoutExports into the .R struct
+func (o *HealthWorkout) LoadRecordWorkoutExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	// Reset the relationship
+	o.R.RecordWorkoutExports = nil
+	o.R.Loaded.RecordWorkoutExports = false
+
+	related, err := o.RecordWorkoutExports(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, rel := range related {
+		rel.R.RecordWorkout = o
+		rel.R.Loaded.RecordWorkout = true
+	}
+
+	o.R.RecordWorkoutExports = related
+	o.R.Loaded.RecordWorkoutExports = true
+	return nil
+}
+
+// LoadRecordWorkoutExports loads the healthWorkout's RecordWorkoutExports into the .R struct
+func (os HealthWorkoutSlice) LoadRecordWorkoutExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	healthWorkoutExports, err := os.RecordWorkoutExports(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+
+		o.R.RecordWorkoutExports = nil
+		o.R.Loaded.RecordWorkoutExports = true
+	}
+
+	// O(N+M) stitch via a map keyed by the join column (key -> []parent; was O(N*M)).
+	healthWorkoutByKey := make(map[int64][]*HealthWorkout, len(os))
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+
+		healthWorkoutByKey[o.RecordID] = append(healthWorkoutByKey[o.RecordID], o)
+	}
+
+	for _, rel := range healthWorkoutExports {
+
+		owners, ok := healthWorkoutByKey[rel.RecordID]
+		if !ok {
+			continue
+		}
+
+		for _, o := range owners {
+
+			rel.R.RecordWorkout = o
+			rel.R.Loaded.RecordWorkout = true
+
+			o.R.RecordWorkoutExports = append(o.R.RecordWorkoutExports, rel)
+
+		}
+	}
+
+	return nil
 }
 
 // LoadRecord loads the healthWorkout's Record into the .R struct
@@ -3270,11 +3615,88 @@ func (os HealthWorkoutSlice) LoadRecordWorkoutsSplits(ctx context.Context, exec 
 	return nil
 }
 
+// LoadRecordFailedExports loads the healthWorkout's RecordFailedExports into the .R struct
+func (o *HealthWorkout) LoadRecordFailedExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	// Reset the relationship
+	o.R.RecordFailedExports = nil
+	o.R.Loaded.RecordFailedExports = false
+
+	related, err := o.RecordFailedExports(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, rel := range related {
+		rel.R.RecordWorkout = o
+		rel.R.Loaded.RecordWorkout = true
+	}
+
+	o.R.RecordFailedExports = related
+	o.R.Loaded.RecordFailedExports = true
+	return nil
+}
+
+// LoadRecordFailedExports loads the healthWorkout's RecordFailedExports into the .R struct
+func (os HealthWorkoutSlice) LoadRecordFailedExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	ingestFailedExports, err := os.RecordFailedExports(mods...).All(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+
+		o.R.RecordFailedExports = nil
+		o.R.Loaded.RecordFailedExports = true
+	}
+
+	// O(N+M) stitch via a map keyed by the join column (key -> []parent; was O(N*M)).
+	healthWorkoutByKey := make(map[int64][]*HealthWorkout, len(os))
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+
+		healthWorkoutByKey[o.RecordID] = append(healthWorkoutByKey[o.RecordID], o)
+	}
+
+	for _, rel := range ingestFailedExports {
+
+		owners, ok := healthWorkoutByKey[rel.RecordID]
+		if !ok {
+			continue
+		}
+
+		for _, o := range owners {
+
+			rel.R.RecordWorkout = o
+			rel.R.Loaded.RecordWorkout = true
+
+			o.R.RecordFailedExports = append(o.R.RecordFailedExports, rel)
+
+		}
+	}
+
+	return nil
+}
+
 // healthWorkoutC is where relationship counts are stored.
 type healthWorkoutC struct {
+	RecordWorkoutExports         *int64
 	RecordWorkoutsExerciseEvents *int64
 	RecordWorkoutsSplitSummaries *int64
 	RecordWorkoutsSplits         *int64
+	RecordFailedExports          *int64
 }
 
 // PreloadCount sets a count in the C struct by name
@@ -3284,24 +3706,47 @@ func (o *HealthWorkout) PreloadCount(name string, count int64) error {
 	}
 
 	switch name {
+	case "RecordWorkoutExports":
+		o.C.RecordWorkoutExports = &count
 	case "RecordWorkoutsExerciseEvents":
 		o.C.RecordWorkoutsExerciseEvents = &count
 	case "RecordWorkoutsSplitSummaries":
 		o.C.RecordWorkoutsSplitSummaries = &count
 	case "RecordWorkoutsSplits":
 		o.C.RecordWorkoutsSplits = &count
+	case "RecordFailedExports":
+		o.C.RecordFailedExports = &count
 	}
 	return nil
 }
 
 type healthWorkoutCountPreloader struct {
+	RecordWorkoutExports         func(...bob.Mod[*dialect.SelectQuery]) psql.Preloader
 	RecordWorkoutsExerciseEvents func(...bob.Mod[*dialect.SelectQuery]) psql.Preloader
 	RecordWorkoutsSplitSummaries func(...bob.Mod[*dialect.SelectQuery]) psql.Preloader
 	RecordWorkoutsSplits         func(...bob.Mod[*dialect.SelectQuery]) psql.Preloader
+	RecordFailedExports          func(...bob.Mod[*dialect.SelectQuery]) psql.Preloader
 }
 
 func buildHealthWorkoutCountPreloader() healthWorkoutCountPreloader {
 	return healthWorkoutCountPreloader{
+		RecordWorkoutExports: func(mods ...bob.Mod[*dialect.SelectQuery]) psql.Preloader {
+			return countPreloader[*HealthWorkout]("RecordWorkoutExports", func(parent string) bob.Expression {
+				// Build a correlated subquery: (SELECT COUNT(*) FROM related WHERE fk = parent.pk)
+				if parent == "" {
+					parent = HealthWorkouts.Alias()
+				}
+
+				subqueryMods := []bob.Mod[*dialect.SelectQuery]{
+					sm.Columns(psql.Raw("count(*)")),
+
+					sm.From(HealthWorkoutExports.NameAsExpr()),
+					sm.Where(psql.Quote(HealthWorkoutExports.Alias(), "record_id").EQ(psql.Quote(parent, "record_id"))),
+				}
+				subqueryMods = append(subqueryMods, mods...)
+				return psql.Group(psql.Select(subqueryMods...).Expression)
+			})
+		},
 		RecordWorkoutsExerciseEvents: func(mods ...bob.Mod[*dialect.SelectQuery]) psql.Preloader {
 			return countPreloader[*HealthWorkout]("RecordWorkoutsExerciseEvents", func(parent string) bob.Expression {
 				// Build a correlated subquery: (SELECT COUNT(*) FROM related WHERE fk = parent.pk)
@@ -3353,16 +3798,38 @@ func buildHealthWorkoutCountPreloader() healthWorkoutCountPreloader {
 				return psql.Group(psql.Select(subqueryMods...).Expression)
 			})
 		},
+		RecordFailedExports: func(mods ...bob.Mod[*dialect.SelectQuery]) psql.Preloader {
+			return countPreloader[*HealthWorkout]("RecordFailedExports", func(parent string) bob.Expression {
+				// Build a correlated subquery: (SELECT COUNT(*) FROM related WHERE fk = parent.pk)
+				if parent == "" {
+					parent = HealthWorkouts.Alias()
+				}
+
+				subqueryMods := []bob.Mod[*dialect.SelectQuery]{
+					sm.Columns(psql.Raw("count(*)")),
+
+					sm.From(IngestFailedExports.NameAsExpr()),
+					sm.Where(psql.Quote(IngestFailedExports.Alias(), "record_id").EQ(psql.Quote(parent, "record_id"))),
+				}
+				subqueryMods = append(subqueryMods, mods...)
+				return psql.Group(psql.Select(subqueryMods...).Expression)
+			})
+		},
 	}
 }
 
 type healthWorkoutCountThenLoader[Q orm.Loadable] struct {
+	RecordWorkoutExports         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsExerciseEvents func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsSplitSummaries func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 	RecordWorkoutsSplits         func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
+	RecordFailedExports          func(...bob.Mod[*dialect.SelectQuery]) orm.Loader[Q]
 }
 
 func buildHealthWorkoutCountThenLoader[Q orm.Loadable]() healthWorkoutCountThenLoader[Q] {
+	type RecordWorkoutExportsCountInterface interface {
+		LoadCountRecordWorkoutExports(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
 	type RecordWorkoutsExerciseEventsCountInterface interface {
 		LoadCountRecordWorkoutsExerciseEvents(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
 	}
@@ -3372,8 +3839,17 @@ func buildHealthWorkoutCountThenLoader[Q orm.Loadable]() healthWorkoutCountThenL
 	type RecordWorkoutsSplitsCountInterface interface {
 		LoadCountRecordWorkoutsSplits(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
 	}
+	type RecordFailedExportsCountInterface interface {
+		LoadCountRecordFailedExports(context.Context, bob.Executor, ...bob.Mod[*dialect.SelectQuery]) error
+	}
 
 	return healthWorkoutCountThenLoader[Q]{
+		RecordWorkoutExports: countThenLoadBuilder[Q](
+			"RecordWorkoutExports",
+			func(ctx context.Context, exec bob.Executor, retrieved RecordWorkoutExportsCountInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadCountRecordWorkoutExports(ctx, exec, mods...)
+			},
+		),
 		RecordWorkoutsExerciseEvents: countThenLoadBuilder[Q](
 			"RecordWorkoutsExerciseEvents",
 			func(ctx context.Context, exec bob.Executor, retrieved RecordWorkoutsExerciseEventsCountInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
@@ -3392,7 +3868,92 @@ func buildHealthWorkoutCountThenLoader[Q orm.Loadable]() healthWorkoutCountThenL
 				return retrieved.LoadCountRecordWorkoutsSplits(ctx, exec, mods...)
 			},
 		),
+		RecordFailedExports: countThenLoadBuilder[Q](
+			"RecordFailedExports",
+			func(ctx context.Context, exec bob.Executor, retrieved RecordFailedExportsCountInterface, mods ...bob.Mod[*dialect.SelectQuery]) error {
+				return retrieved.LoadCountRecordFailedExports(ctx, exec, mods...)
+			},
+		),
 	}
+}
+
+// LoadCountRecordWorkoutExports loads the count of RecordWorkoutExports into the C struct
+func (o *HealthWorkout) LoadCountRecordWorkoutExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	count, err := o.RecordWorkoutExports(mods...).Count(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	o.C.RecordWorkoutExports = &count
+	return nil
+}
+
+// LoadCountRecordWorkoutExports loads the count of RecordWorkoutExports for a slice in a single batch query
+func (os HealthWorkoutSlice) LoadCountRecordWorkoutExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	// Build the IN arg expression from parent PKs
+
+	pkRecordID := make(pgtypes.Array[int64], 0, len(os))
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		pkRecordID = append(pkRecordID, o.RecordID)
+	}
+	PKArgExpr := psql.Any(psql.Cast(psql.Arg(pkRecordID), "bigint[]"))
+
+	// countResult holds one scanned row from the batch count query.
+	// FK columns are aliased to the parent PK column names for direct map lookup.
+	type countResult struct {
+		RecordID int64
+		Count    int64
+	}
+
+	batchMods := []bob.Mod[*dialect.SelectQuery]{
+		// SELECT fk AS parent_pk, count(*)
+		sm.Columns(
+			HealthWorkoutExports.Columns.RecordID.As("record_id"),
+			psql.Raw("count(*) as count"),
+		),
+		// Single-hop: FROM related table directly
+		sm.From(HealthWorkoutExports.NameAsExpr()),
+
+		// WHERE fk IN (parent PKs) — psql single-column FK uses `= ANY(array)` (see PKArgExpr above)
+		sm.Where(HealthWorkoutExports.Columns.RecordID.EQ(PKArgExpr)),
+		// GROUP BY fk columns
+		sm.GroupBy(HealthWorkoutExports.Columns.RecordID),
+	}
+	batchMods = append(batchMods, mods...)
+
+	results, err := bob.All(ctx, exec,
+		psql.Select(batchMods...),
+		scan.StructMapper[countResult](),
+	)
+	if err != nil {
+		return err
+	}
+
+	// Single-column FK: direct map lookup
+	countMap := make(map[int64]int64, len(results))
+	for _, r := range results {
+		countMap[r.RecordID] = r.Count
+	}
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		count := countMap[o.RecordID]
+		o.C.RecordWorkoutExports = &count
+	}
+
+	return nil
 }
 
 // LoadCountRecordWorkoutsExerciseEvents loads the count of RecordWorkoutsExerciseEvents into the C struct
@@ -3632,12 +4193,93 @@ func (os HealthWorkoutSlice) LoadCountRecordWorkoutsSplits(ctx context.Context, 
 	return nil
 }
 
+// LoadCountRecordFailedExports loads the count of RecordFailedExports into the C struct
+func (o *HealthWorkout) LoadCountRecordFailedExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if o == nil {
+		return nil
+	}
+
+	count, err := o.RecordFailedExports(mods...).Count(ctx, exec)
+	if err != nil {
+		return err
+	}
+
+	o.C.RecordFailedExports = &count
+	return nil
+}
+
+// LoadCountRecordFailedExports loads the count of RecordFailedExports for a slice in a single batch query
+func (os HealthWorkoutSlice) LoadCountRecordFailedExports(ctx context.Context, exec bob.Executor, mods ...bob.Mod[*dialect.SelectQuery]) error {
+	if len(os) == 0 {
+		return nil
+	}
+
+	// Build the IN arg expression from parent PKs
+
+	pkRecordID := make(pgtypes.Array[int64], 0, len(os))
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		pkRecordID = append(pkRecordID, o.RecordID)
+	}
+	PKArgExpr := psql.Any(psql.Cast(psql.Arg(pkRecordID), "bigint[]"))
+
+	// countResult holds one scanned row from the batch count query.
+	// FK columns are aliased to the parent PK column names for direct map lookup.
+	type countResult struct {
+		RecordID int64
+		Count    int64
+	}
+
+	batchMods := []bob.Mod[*dialect.SelectQuery]{
+		// SELECT fk AS parent_pk, count(*)
+		sm.Columns(
+			IngestFailedExports.Columns.RecordID.As("record_id"),
+			psql.Raw("count(*) as count"),
+		),
+		// Single-hop: FROM related table directly
+		sm.From(IngestFailedExports.NameAsExpr()),
+
+		// WHERE fk IN (parent PKs) — psql single-column FK uses `= ANY(array)` (see PKArgExpr above)
+		sm.Where(IngestFailedExports.Columns.RecordID.EQ(PKArgExpr)),
+		// GROUP BY fk columns
+		sm.GroupBy(IngestFailedExports.Columns.RecordID),
+	}
+	batchMods = append(batchMods, mods...)
+
+	results, err := bob.All(ctx, exec,
+		psql.Select(batchMods...),
+		scan.StructMapper[countResult](),
+	)
+	if err != nil {
+		return err
+	}
+
+	// Single-column FK: direct map lookup
+	countMap := make(map[int64]int64, len(results))
+	for _, r := range results {
+		countMap[r.RecordID] = r.Count
+	}
+	for _, o := range os {
+		if o == nil {
+			continue
+		}
+		count := countMap[o.RecordID]
+		o.C.RecordFailedExports = &count
+	}
+
+	return nil
+}
+
 type healthWorkoutJoins[Q joinable] struct {
 	typ                          string
+	RecordWorkoutExports         modAs[Q, healthWorkoutExportColumns]
 	Record                       modAs[Q, healthRecordColumns]
 	RecordWorkoutsExerciseEvents modAs[Q, healthWorkoutsExerciseEventColumns]
 	RecordWorkoutsSplitSummaries modAs[Q, healthWorkoutsSplitSummaryColumns]
 	RecordWorkoutsSplits         modAs[Q, healthWorkoutsSplitColumns]
+	RecordFailedExports          modAs[Q, ingestFailedExportColumns]
 }
 
 func (j healthWorkoutJoins[Q]) aliasedAs(alias string) healthWorkoutJoins[Q] {
@@ -3647,6 +4289,20 @@ func (j healthWorkoutJoins[Q]) aliasedAs(alias string) healthWorkoutJoins[Q] {
 func buildHealthWorkoutJoins[Q joinable](cols healthWorkoutColumns, typ string) healthWorkoutJoins[Q] {
 	return healthWorkoutJoins[Q]{
 		typ: typ,
+		RecordWorkoutExports: modAs[Q, healthWorkoutExportColumns]{
+			c: HealthWorkoutExports.Columns,
+			f: func(q Q, to healthWorkoutExportColumns) bob.Mod[Q] {
+				mods := make(mods.QueryMods[Q], 0, 1)
+
+				{
+					mods = append(mods, dialect.Join[Q](typ, HealthWorkoutExports.NameExpr().As(to.Alias())).On(
+						to.RecordID.EQ(cols.RecordID),
+					))
+				}
+
+				return mods
+			},
+		},
 		Record: modAs[Q, healthRecordColumns]{
 			c: HealthRecords.Columns,
 			f: func(q Q, to healthRecordColumns) bob.Mod[Q] {
@@ -3696,6 +4352,20 @@ func buildHealthWorkoutJoins[Q joinable](cols healthWorkoutColumns, typ string) 
 
 				{
 					mods = append(mods, dialect.Join[Q](typ, HealthWorkoutsSplits.NameExpr().As(to.Alias())).On(
+						to.RecordID.EQ(cols.RecordID),
+					))
+				}
+
+				return mods
+			},
+		},
+		RecordFailedExports: modAs[Q, ingestFailedExportColumns]{
+			c: IngestFailedExports.Columns,
+			f: func(q Q, to ingestFailedExportColumns) bob.Mod[Q] {
+				mods := make(mods.QueryMods[Q], 0, 1)
+
+				{
+					mods = append(mods, dialect.Join[Q](typ, IngestFailedExports.NameExpr().As(to.Alias())).On(
 						to.RecordID.EQ(cols.RecordID),
 					))
 				}

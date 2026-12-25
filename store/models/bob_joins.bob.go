@@ -124,10 +124,16 @@ type joins[Q joinable] struct {
 	HealthVo2MaxMeasurements                                      joinSet[healthVo2MaxMeasurementJoins[Q]]
 	HealthWeightMeasurements                                      joinSet[healthWeightMeasurementJoins[Q]]
 	HealthWeightMeasurementsAggregates                            joinSet[healthWeightMeasurementsAggregateJoins[Q]]
+	HealthWorkoutActivities                                       joinSet[healthWorkoutActivityJoins[Q]]
+	HealthWorkoutExports                                          joinSet[healthWorkoutExportJoins[Q]]
+	HealthWorkoutLaps                                             joinSet[healthWorkoutLapJoins[Q]]
+	HealthWorkoutRoutePoints                                      joinSet[healthWorkoutRoutePointJoins[Q]]
+	HealthWorkoutTracks                                           joinSet[healthWorkoutTrackJoins[Q]]
 	HealthWorkouts                                                joinSet[healthWorkoutJoins[Q]]
 	HealthWorkoutsExerciseEvents                                  joinSet[healthWorkoutsExerciseEventJoins[Q]]
 	HealthWorkoutsSplitSummaries                                  joinSet[healthWorkoutsSplitSummaryJoins[Q]]
 	HealthWorkoutsSplits                                          joinSet[healthWorkoutsSplitJoins[Q]]
+	IngestFailedExports                                           joinSet[ingestFailedExportJoins[Q]]
 	IngestRecords                                                 joinSet[ingestRecordJoins[Q]]
 	OpsCoverages                                                  joinSet[opsCoverageJoins[Q]]
 	OpsStreams                                                    joinSet[opsStreamJoins[Q]]
@@ -230,10 +236,16 @@ func getJoins[Q joinable]() joins[Q] {
 		HealthVo2MaxMeasurements:                                      buildJoinSet[healthVo2MaxMeasurementJoins[Q]](HealthVo2MaxMeasurements.Columns, buildHealthVo2MaxMeasurementJoins),
 		HealthWeightMeasurements:                                      buildJoinSet[healthWeightMeasurementJoins[Q]](HealthWeightMeasurements.Columns, buildHealthWeightMeasurementJoins),
 		HealthWeightMeasurementsAggregates:                            buildJoinSet[healthWeightMeasurementsAggregateJoins[Q]](HealthWeightMeasurementsAggregates.Columns, buildHealthWeightMeasurementsAggregateJoins),
+		HealthWorkoutActivities:                                       buildJoinSet[healthWorkoutActivityJoins[Q]](HealthWorkoutActivities.Columns, buildHealthWorkoutActivityJoins),
+		HealthWorkoutExports:                                          buildJoinSet[healthWorkoutExportJoins[Q]](HealthWorkoutExports.Columns, buildHealthWorkoutExportJoins),
+		HealthWorkoutLaps:                                             buildJoinSet[healthWorkoutLapJoins[Q]](HealthWorkoutLaps.Columns, buildHealthWorkoutLapJoins),
+		HealthWorkoutRoutePoints:                                      buildJoinSet[healthWorkoutRoutePointJoins[Q]](HealthWorkoutRoutePoints.Columns, buildHealthWorkoutRoutePointJoins),
+		HealthWorkoutTracks:                                           buildJoinSet[healthWorkoutTrackJoins[Q]](HealthWorkoutTracks.Columns, buildHealthWorkoutTrackJoins),
 		HealthWorkouts:                                                buildJoinSet[healthWorkoutJoins[Q]](HealthWorkouts.Columns, buildHealthWorkoutJoins),
 		HealthWorkoutsExerciseEvents:                                  buildJoinSet[healthWorkoutsExerciseEventJoins[Q]](HealthWorkoutsExerciseEvents.Columns, buildHealthWorkoutsExerciseEventJoins),
 		HealthWorkoutsSplitSummaries:                                  buildJoinSet[healthWorkoutsSplitSummaryJoins[Q]](HealthWorkoutsSplitSummaries.Columns, buildHealthWorkoutsSplitSummaryJoins),
 		HealthWorkoutsSplits:                                          buildJoinSet[healthWorkoutsSplitJoins[Q]](HealthWorkoutsSplits.Columns, buildHealthWorkoutsSplitJoins),
+		IngestFailedExports:                                           buildJoinSet[ingestFailedExportJoins[Q]](IngestFailedExports.Columns, buildIngestFailedExportJoins),
 		IngestRecords:                                                 buildJoinSet[ingestRecordJoins[Q]](IngestRecords.Columns, buildIngestRecordJoins),
 		OpsCoverages:                                                  buildJoinSet[opsCoverageJoins[Q]](OpsCoverages.Columns, buildOpsCoverageJoins),
 		OpsStreams:                                                    buildJoinSet[opsStreamJoins[Q]](OpsStreams.Columns, buildOpsStreamJoins),

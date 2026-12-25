@@ -93,6 +93,33 @@ var OpsCoverages = Table[
 			Where:         "",
 			Include:       []string{},
 		},
+		CoverageSchedule: index{
+			Type: "btree",
+			Name: "coverage_schedule",
+			Columns: []indexColumn{
+				{
+					Name:         "stream_id",
+					Desc:         null.FromCond(false, true),
+					IsExpression: false,
+				},
+				{
+					Name:         "attempted",
+					Desc:         null.FromCond(false, true),
+					IsExpression: false,
+				},
+				{
+					Name:         "window_key",
+					Desc:         null.FromCond(false, true),
+					IsExpression: false,
+				},
+			},
+			Unique:        false,
+			Comment:       "",
+			NullsFirst:    []bool{false, false, false},
+			NullsDistinct: false,
+			Where:         "",
+			Include:       []string{},
+		},
 	},
 	PrimaryKey: &constraint{
 		Name:    "coverage_pkey",
@@ -130,12 +157,13 @@ func (c opsCoverageColumns) AsSlice() []column {
 }
 
 type opsCoverageIndexes struct {
-	CoveragePkey index
+	CoveragePkey     index
+	CoverageSchedule index
 }
 
 func (i opsCoverageIndexes) AsSlice() []index {
 	return []index{
-		i.CoveragePkey,
+		i.CoveragePkey, i.CoverageSchedule,
 	}
 }
 

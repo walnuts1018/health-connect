@@ -1409,6 +1409,24 @@ func TestCheckConstraintErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("HealthWorkoutExport_ErrCheckWorkoutExportsSha256Check", func(t *testing.T) {
+		matchingErr := newCheckErr("23514", "workout_exports_sha256_check")
+		if !errors.Is(HealthWorkoutExportErrors.ErrCheckWorkoutExportsSha256Check, matchingErr) {
+			t.Fatalf("expected ErrCheckWorkoutExportsSha256Check to match constraint %q", "workout_exports_sha256_check")
+		}
+		if !HealthWorkoutExportErrors.ErrCheckWorkoutExportsSha256Check.Is(matchingErr) {
+			t.Fatalf("expected ErrCheckWorkoutExportsSha256Check.Is to match constraint %q", "workout_exports_sha256_check")
+		}
+
+		nonMatchingErr := newCheckErr("23514", "other_constraint")
+		if errors.Is(HealthWorkoutExportErrors.ErrCheckWorkoutExportsSha256Check, nonMatchingErr) {
+			t.Fatal("expected ErrCheckWorkoutExportsSha256Check not to match different constraint")
+		}
+		if HealthWorkoutExportErrors.ErrCheckWorkoutExportsSha256Check.Is(nonMatchingErr) {
+			t.Fatal("expected ErrCheckWorkoutExportsSha256Check.Is not to match different constraint")
+		}
+	})
+
 	t.Run("HealthWorkout_ErrCheckWorkoutsKindCheck", func(t *testing.T) {
 		matchingErr := newCheckErr("23514", "workouts_kind_check")
 		if !errors.Is(HealthWorkoutErrors.ErrCheckWorkoutsKindCheck, matchingErr) {

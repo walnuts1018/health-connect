@@ -129,9 +129,13 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		seen[key]++
 		count++
 		var id int64
-		err = tx.QueryRowContext(ctx, `INSERT INTO ingest.records(stream_id,external_id,record_key,payload_hash,occurrence,api_version,payload,window_key) VALUES($1,nullif($2,''),$3,$4,$5,$6,$7,$8) ON CONFLICT(stream_id,record_key,occurrence) DO UPDATE SET payload=excluded.payload,payload_hash=excluded.payload_hash,last_seen_at=now(),absent_since=null,window_key=excluded.window_key RETURNING id`, sid, name, key[:], hash[:], n, e.Version, raw, window).Scan(&id)
+		var unchanged bool
+		err = tx.QueryRowContext(ctx, `INSERT INTO ingest.records(stream_id,external_id,record_key,payload_hash,occurrence,api_version,payload,window_key) VALUES($1,nullif($2,''),$3,$4,$5,$6,$7,$8) ON CONFLICT(stream_id,record_key,occurrence) DO UPDATE SET payload=excluded.payload,payload_hash=excluded.payload_hash,last_seen_at=now(),absent_since=null,window_key=excluded.window_key RETURNING id,coalesce(old.payload=new.payload,false)`, sid, name, key[:], hash[:], n, e.Version, raw, window).Scan(&id, &unchanged)
 		if err != nil {
 			return err
+		}
+		if unchanged {
+			return nil
 		}
 		if _, err = tx.ExecContext(ctx, "DELETE FROM health.records WHERE id=$1", id); err != nil {
 			return err

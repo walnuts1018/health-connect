@@ -269,6 +269,9 @@ var _ bob.HookableType = &AnalyticsWeightMeasurement{}
 // Make sure the type AnalyticsWeightMeasurementsAggregate runs hooks after queries
 var _ bob.HookableType = &AnalyticsWeightMeasurementsAggregate{}
 
+// Make sure the type AnalyticsWorkoutRoutePoint runs hooks after queries
+var _ bob.HookableType = &AnalyticsWorkoutRoutePoint{}
+
 // Make sure the type AnalyticsWorkout runs hooks after queries
 var _ bob.HookableType = &AnalyticsWorkout{}
 
@@ -542,6 +545,21 @@ var _ bob.HookableType = &HealthWeightMeasurement{}
 // Make sure the type HealthWeightMeasurementsAggregate runs hooks after queries
 var _ bob.HookableType = &HealthWeightMeasurementsAggregate{}
 
+// Make sure the type HealthWorkoutActivity runs hooks after queries
+var _ bob.HookableType = &HealthWorkoutActivity{}
+
+// Make sure the type HealthWorkoutExport runs hooks after queries
+var _ bob.HookableType = &HealthWorkoutExport{}
+
+// Make sure the type HealthWorkoutLap runs hooks after queries
+var _ bob.HookableType = &HealthWorkoutLap{}
+
+// Make sure the type HealthWorkoutRoutePoint runs hooks after queries
+var _ bob.HookableType = &HealthWorkoutRoutePoint{}
+
+// Make sure the type HealthWorkoutTrack runs hooks after queries
+var _ bob.HookableType = &HealthWorkoutTrack{}
+
 // Make sure the type HealthWorkout runs hooks after queries
 var _ bob.HookableType = &HealthWorkout{}
 
@@ -553,6 +571,9 @@ var _ bob.HookableType = &HealthWorkoutsSplitSummary{}
 
 // Make sure the type HealthWorkoutsSplit runs hooks after queries
 var _ bob.HookableType = &HealthWorkoutsSplit{}
+
+// Make sure the type IngestFailedExport runs hooks after queries
+var _ bob.HookableType = &IngestFailedExport{}
 
 // Make sure the type IngestRecord runs hooks after queries
 var _ bob.HookableType = &IngestRecord{}

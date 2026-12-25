@@ -101,6 +101,7 @@ func Where[Q psql.Filterable]() struct {
 	AnalyticsVo2MaxMeasurements                                      analyticsVo2MaxMeasurementWhere[Q]
 	AnalyticsWeightMeasurements                                      analyticsWeightMeasurementWhere[Q]
 	AnalyticsWeightMeasurementsAggregates                            analyticsWeightMeasurementsAggregateWhere[Q]
+	AnalyticsWorkoutRoutePoints                                      analyticsWorkoutRoutePointWhere[Q]
 	AnalyticsWorkouts                                                analyticsWorkoutWhere[Q]
 	AnalyticsWorkoutsExerciseEvents                                  analyticsWorkoutsExerciseEventWhere[Q]
 	AnalyticsWorkoutsSplitSummaries                                  analyticsWorkoutsSplitSummaryWhere[Q]
@@ -192,10 +193,16 @@ func Where[Q psql.Filterable]() struct {
 	HealthVo2MaxMeasurements                                         healthVo2MaxMeasurementWhere[Q]
 	HealthWeightMeasurements                                         healthWeightMeasurementWhere[Q]
 	HealthWeightMeasurementsAggregates                               healthWeightMeasurementsAggregateWhere[Q]
+	HealthWorkoutActivities                                          healthWorkoutActivityWhere[Q]
+	HealthWorkoutExports                                             healthWorkoutExportWhere[Q]
+	HealthWorkoutLaps                                                healthWorkoutLapWhere[Q]
+	HealthWorkoutRoutePoints                                         healthWorkoutRoutePointWhere[Q]
+	HealthWorkoutTracks                                              healthWorkoutTrackWhere[Q]
 	HealthWorkouts                                                   healthWorkoutWhere[Q]
 	HealthWorkoutsExerciseEvents                                     healthWorkoutsExerciseEventWhere[Q]
 	HealthWorkoutsSplitSummaries                                     healthWorkoutsSplitSummaryWhere[Q]
 	HealthWorkoutsSplits                                             healthWorkoutsSplitWhere[Q]
+	IngestFailedExports                                              ingestFailedExportWhere[Q]
 	IngestRecords                                                    ingestRecordWhere[Q]
 	OpsCoverages                                                     opsCoverageWhere[Q]
 	OpsStreams                                                       opsStreamWhere[Q]
@@ -285,6 +292,7 @@ func Where[Q psql.Filterable]() struct {
 		AnalyticsVo2MaxMeasurements                                      analyticsVo2MaxMeasurementWhere[Q]
 		AnalyticsWeightMeasurements                                      analyticsWeightMeasurementWhere[Q]
 		AnalyticsWeightMeasurementsAggregates                            analyticsWeightMeasurementsAggregateWhere[Q]
+		AnalyticsWorkoutRoutePoints                                      analyticsWorkoutRoutePointWhere[Q]
 		AnalyticsWorkouts                                                analyticsWorkoutWhere[Q]
 		AnalyticsWorkoutsExerciseEvents                                  analyticsWorkoutsExerciseEventWhere[Q]
 		AnalyticsWorkoutsSplitSummaries                                  analyticsWorkoutsSplitSummaryWhere[Q]
@@ -376,10 +384,16 @@ func Where[Q psql.Filterable]() struct {
 		HealthVo2MaxMeasurements                                         healthVo2MaxMeasurementWhere[Q]
 		HealthWeightMeasurements                                         healthWeightMeasurementWhere[Q]
 		HealthWeightMeasurementsAggregates                               healthWeightMeasurementsAggregateWhere[Q]
+		HealthWorkoutActivities                                          healthWorkoutActivityWhere[Q]
+		HealthWorkoutExports                                             healthWorkoutExportWhere[Q]
+		HealthWorkoutLaps                                                healthWorkoutLapWhere[Q]
+		HealthWorkoutRoutePoints                                         healthWorkoutRoutePointWhere[Q]
+		HealthWorkoutTracks                                              healthWorkoutTrackWhere[Q]
 		HealthWorkouts                                                   healthWorkoutWhere[Q]
 		HealthWorkoutsExerciseEvents                                     healthWorkoutsExerciseEventWhere[Q]
 		HealthWorkoutsSplitSummaries                                     healthWorkoutsSplitSummaryWhere[Q]
 		HealthWorkoutsSplits                                             healthWorkoutsSplitWhere[Q]
+		IngestFailedExports                                              ingestFailedExportWhere[Q]
 		IngestRecords                                                    ingestRecordWhere[Q]
 		OpsCoverages                                                     opsCoverageWhere[Q]
 		OpsStreams                                                       opsStreamWhere[Q]
@@ -468,6 +482,7 @@ func Where[Q psql.Filterable]() struct {
 		AnalyticsVo2MaxMeasurements:                                      buildAnalyticsVo2MaxMeasurementWhere[Q](AnalyticsVo2MaxMeasurements.Columns),
 		AnalyticsWeightMeasurements:                                      buildAnalyticsWeightMeasurementWhere[Q](AnalyticsWeightMeasurements.Columns),
 		AnalyticsWeightMeasurementsAggregates:                            buildAnalyticsWeightMeasurementsAggregateWhere[Q](AnalyticsWeightMeasurementsAggregates.Columns),
+		AnalyticsWorkoutRoutePoints:                                      buildAnalyticsWorkoutRoutePointWhere[Q](AnalyticsWorkoutRoutePoints.Columns),
 		AnalyticsWorkouts:                                                buildAnalyticsWorkoutWhere[Q](AnalyticsWorkouts.Columns),
 		AnalyticsWorkoutsExerciseEvents:                                  buildAnalyticsWorkoutsExerciseEventWhere[Q](AnalyticsWorkoutsExerciseEvents.Columns),
 		AnalyticsWorkoutsSplitSummaries:                                  buildAnalyticsWorkoutsSplitSummaryWhere[Q](AnalyticsWorkoutsSplitSummaries.Columns),
@@ -559,10 +574,16 @@ func Where[Q psql.Filterable]() struct {
 		HealthVo2MaxMeasurements:                                         buildHealthVo2MaxMeasurementWhere[Q](HealthVo2MaxMeasurements.Columns),
 		HealthWeightMeasurements:                                         buildHealthWeightMeasurementWhere[Q](HealthWeightMeasurements.Columns),
 		HealthWeightMeasurementsAggregates:                               buildHealthWeightMeasurementsAggregateWhere[Q](HealthWeightMeasurementsAggregates.Columns),
+		HealthWorkoutActivities:                                          buildHealthWorkoutActivityWhere[Q](HealthWorkoutActivities.Columns),
+		HealthWorkoutExports:                                             buildHealthWorkoutExportWhere[Q](HealthWorkoutExports.Columns),
+		HealthWorkoutLaps:                                                buildHealthWorkoutLapWhere[Q](HealthWorkoutLaps.Columns),
+		HealthWorkoutRoutePoints:                                         buildHealthWorkoutRoutePointWhere[Q](HealthWorkoutRoutePoints.Columns),
+		HealthWorkoutTracks:                                              buildHealthWorkoutTrackWhere[Q](HealthWorkoutTracks.Columns),
 		HealthWorkouts:                                                   buildHealthWorkoutWhere[Q](HealthWorkouts.Columns),
 		HealthWorkoutsExerciseEvents:                                     buildHealthWorkoutsExerciseEventWhere[Q](HealthWorkoutsExerciseEvents.Columns),
 		HealthWorkoutsSplitSummaries:                                     buildHealthWorkoutsSplitSummaryWhere[Q](HealthWorkoutsSplitSummaries.Columns),
 		HealthWorkoutsSplits:                                             buildHealthWorkoutsSplitWhere[Q](HealthWorkoutsSplits.Columns),
+		IngestFailedExports:                                              buildIngestFailedExportWhere[Q](IngestFailedExports.Columns),
 		IngestRecords:                                                    buildIngestRecordWhere[Q](IngestRecords.Columns),
 		OpsCoverages:                                                     buildOpsCoverageWhere[Q](OpsCoverages.Columns),
 		OpsStreams:                                                       buildOpsStreamWhere[Q](OpsStreams.Columns),
