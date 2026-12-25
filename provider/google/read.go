@@ -6,9 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"golang.org/x/time/rate"
-	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"time"
 )
@@ -53,13 +51,6 @@ type Point struct {
 
 func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, visit func(json.RawMessage) error) error {
 	end := start.AddDate(0, 0, 1)
-	base := r.Base + "/" + e.Version + "/users/me/dataTypes/" + e.Type + "/dataPoints"
-	if rep == "resource" {
-		base = r.Base + "/v4/users/me/" + e.Type
-	}
-	q := url.Values{}
-	method := "GET"
-	body := map[string]any{}
 	field := strings.ReplaceAll(e.Type, "-", "_")
 	suffix := map[string]string{"S": "sample_time.physical_time", "I": "interval.start_time", "D": "date", "E": "interval.civil_start_time"}[e.Shape]
 	layout := time.RFC3339
@@ -77,56 +68,21 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 		suffix = "interval.start_time"
 		layout = time.RFC3339
 	}
-	if rep == "reconciled" {
-		base += ":reconcile"
-	}
-	if rep == "civil_rollup" || rep == "physical_rollup" {
-		method = "POST"
-		if rep == "civil_rollup" {
-			base += ":dailyRollUp"
-			civil := func(t time.Time) any {
-				return map[string]any{"date": map[string]int{"year": t.Year(), "month": int(t.Month()), "day": t.Day()}, "time": struct{}{}}
-			}
-			body["range"] = map[string]any{"start": civil(start), "end": civil(end)}
-			body["windowSizeDays"] = 1
-		} else {
-			base += ":rollUp"
-			body["range"] = map[string]any{"startTime": start, "endTime": end}
-			body["windowSize"] = "60s"
-			if e.Type == "heart-rate" {
-				body["windowSize"] = "1s"
-			}
-		}
-	} else if suffix != "" && e.Type != "irregular-rhythm-notification" {
-		q.Set("filter", fmt.Sprintf("%[1]s.%[2]s >= \"%[3]s\" AND %[1]s.%[2]s < \"%[4]s\"", field, suffix, start.Format(layout), end.Format(layout)))
+	filter := ""
+	aggregate := rep == "civil_rollup" || rep == "physical_rollup"
+	if !aggregate && suffix != "" && e.Type != "irregular-rhythm-notification" {
+		filter = fmt.Sprintf("%[1]s.%[2]s >= \"%[3]s\" AND %[1]s.%[2]s < \"%[4]s\"", field, suffix, start.Format(layout), end.Format(layout))
 	}
 	seen := map[string]bool{}
+	token := ""
 	for page := 0; page < 100000; page++ {
-		var input io.Reader
-		if method == "POST" {
-			b, _ := json.Marshal(body)
-			input = strings.NewReader(string(b))
-		}
-		req, err := http.NewRequestWithContext(ctx, method, base+"?"+q.Encode(), input)
+		data, err := r.readPage(ctx, e, rep, filter, token, start, end)
 		if err != nil {
 			return err
-		}
-		req.Header.Set("Content-Type", "application/json")
-		if err = r.Limit.Wait(ctx); err != nil {
-			return err
-		}
-		res, err := r.HTTP.Do(req)
-		if err != nil {
-			return errors.New("transport")
 		}
 		var p struct {
 			DataPoints, RollupDataPoints, PairedDevices []json.RawMessage
 			NextPageToken                               string
-		}
-		data, err := io.ReadAll(io.LimitReader(res.Body, 32<<20))
-		res.Body.Close()
-		if res.StatusCode != 200 {
-			return fmt.Errorf("http_%d", res.StatusCode)
 		}
 		if rep == "resource" && e.Type != "pairedDevices" {
 			if err != nil || len(data) >= 32<<20 || !json.Valid(data) {
@@ -136,7 +92,7 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 		}
 		decoder := json.NewDecoder(strings.NewReader(string(data)))
 		decoder.DisallowUnknownFields()
-		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (method == "GET" && p.RollupDataPoints != nil) || (method == "POST" && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
+		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (!aggregate && p.RollupDataPoints != nil) || (aggregate && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
 			return errors.New("invalid page")
 		}
 		if rep == "resource" {
@@ -160,11 +116,7 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 			return errors.New("token cycle")
 		}
 		seen[t] = true
-		if method == "POST" {
-			body["pageToken"] = t
-		} else {
-			q.Set("pageToken", t)
-		}
+		token = t
 	}
 	return errors.New("page limit")
 }

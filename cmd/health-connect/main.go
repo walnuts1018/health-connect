@@ -68,15 +68,14 @@ func execute(ctx context.Context) error {
 	client := cfg.Client(ctx, &oauth2.Token{RefreshToken: env("GOOGLE_REFRESH_TOKEN")})
 	client.Timeout = time.Minute
 	r := google.Reader{HTTP: client, Base: "https://health.googleapis.com", Limit: rate.NewLimiter(2, 2)}
-	req, _ := http.NewRequestWithContext(ctx, "GET", r.Base+"/v4/users/me/identity", nil)
-	resp, err := client.Do(req)
-	if err != nil {
+	if err := r.Read(ctx, google.Entry{Type: "identity", Version: "v4", Shape: "C"}, "resource", time.Time{}, func(raw json.RawMessage) error {
+		var identity google.GoogleIdentity
+		if json.Unmarshal(raw, &identity) != nil || identity.HealthUserId == nil || *identity.HealthUserId != owner {
+			return errors.New("identity mismatch")
+		}
+		return nil
+	}); err != nil {
 		return err
-	}
-	defer resp.Body.Close()
-	var identity struct{ HealthUserID string }
-	if resp.StatusCode != 200 || json.NewDecoder(resp.Body).Decode(&identity) != nil || identity.HealthUserID != owner {
-		return errors.New("identity")
 	}
 	var id int64
 	err = db.QueryRowContext(ctx, "INSERT INTO health.provider_accounts(provider,external_subject) VALUES('google_health',$1) ON CONFLICT(provider) DO UPDATE SET provider=excluded.provider WHERE health.provider_accounts.external_subject=excluded.external_subject RETURNING id", owner).Scan(&id)
