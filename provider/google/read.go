@@ -39,6 +39,7 @@ func (c Civil) Value() *time.Time {
 }
 
 type Times struct {
+	StartUtcOffset, EndUtcOffset, UtcOffset *string
 	StartTime, EndTime, PhysicalTime        *time.Time
 	CivilStartTime, CivilEndTime, CivilTime Civil
 }
@@ -124,7 +125,9 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 		if res.StatusCode != 200 {
 			return fmt.Errorf("http_%d", res.StatusCode)
 		}
-		if err != nil || len(data) >= 32<<20 || json.Unmarshal(data, &p) != nil || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
+		decoder := json.NewDecoder(strings.NewReader(string(data)))
+		decoder.DisallowUnknownFields()
+		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (method == "GET" && p.RollupDataPoints != nil) || (method == "POST" && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
 			return errors.New("invalid page")
 		}
 		for _, raw := range append(p.DataPoints, p.RollupDataPoints...) {

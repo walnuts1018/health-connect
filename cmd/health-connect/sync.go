@@ -72,6 +72,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			t = p.Interval
 			if shape == "sample" {
 				t.StartTime = p.SampleTime.PhysicalTime
+				t.StartUtcOffset = p.SampleTime.UtcOffset
 				t.CivilStartTime = p.SampleTime.CivilTime
 			}
 		}
@@ -116,7 +117,32 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		if _, err = tx.ExecContext(ctx, "DELETE FROM health.records WHERE id=$1", id); err != nil {
 			return err
 		}
-		err = store.InsertRecord(ctx, tx, domain.Record{ID: id, Kind: table, TemporalKind: shape, Start: domain.Instant{Physical: t.StartTime, Civil: t.CivilStartTime.Value()}, End: domain.Instant{Physical: t.EndTime, Civil: t.CivilEndTime.Value()}, ObservedDate: (google.Civil{Date: p.Date}).Value()})
+		var origin *int64
+		if len(p.DataSource) > 0 && string(p.DataSource) != "null" {
+			var source google.GoogleDataSource
+			d := json.NewDecoder(strings.NewReader(string(p.DataSource)))
+			d.DisallowUnknownFields()
+			if err := d.Decode(&source); err != nil {
+				return err
+			}
+			b, _ := json.Marshal(source)
+			fingerprint := sha256.Sum256(b)
+			var oid int64
+			err = tx.QueryRowContext(ctx, `INSERT INTO health.origins(provider_account_id,fingerprint,platform,recording_method,app_identifier,legacy_client_id,oauth_client_id,device_manufacturer,device_display_name,device_form_factor) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(provider_account_id,fingerprint) DO UPDATE SET fingerprint=excluded.fingerprint RETURNING id`, account, fingerprint[:], source.Platform, source.RecordingMethod, source.Application.PackageName, source.Application.WebClientId, source.Application.GoogleWebClientId, source.Device.Manufacturer, source.Device.DisplayName, source.Device.FormFactor).Scan(&oid)
+			if err != nil {
+				return err
+			}
+			origin = &oid
+		}
+		startOffset, err := offset(t.StartUtcOffset)
+		if err != nil {
+			return err
+		}
+		endOffset, err := offset(t.EndUtcOffset)
+		if err != nil {
+			return err
+		}
+		err = store.InsertRecord(ctx, tx, domain.Record{ID: id, OriginID: origin, Kind: table, TemporalKind: shape, Start: domain.Instant{OffsetNS: startOffset, Physical: t.StartTime, Civil: t.CivilStartTime.Value()}, End: domain.Instant{OffsetNS: endOffset, Physical: t.EndTime, Civil: t.CivilEndTime.Value()}, ObservedDate: (google.Civil{Date: p.Date}).Value()})
 		if err != nil {
 			return err
 		}
@@ -143,4 +169,16 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		return
 	}
 	return tx.Commit(ctx)
+}
+
+func offset(s *string) (*int64, error) {
+	if s == nil {
+		return nil, nil
+	}
+	d, err := time.ParseDuration(*s)
+	if err != nil {
+		return nil, err
+	}
+	ns := d.Nanoseconds()
+	return &ns, nil
 }
