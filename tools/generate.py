@@ -30,7 +30,7 @@ def project(table,node,path,depth=0,parent=None):
         db,typ={'int64':('bigint','json.Number'),'int32':('integer','int32'),'double':('numeric','decimal.Decimal'),'boolean':('boolean','bool'),'byte':('bytea','[]byte'),'google-datetime':('timestamptz','string'),'google-duration':('numeric','string')}.get(fmt,('text','string'))
         v="("+expr+" #>> '{"+','.join(p)+"}')"
         if fmt=='byte':v="decode("+v+",'base64')"
-        if fmt=='google-duration':v="trim(trailing 's' from "+v+")::numeric*1000000000";key+='_ns'
+        if fmt=='google-duration':v="trim(trailing 's' from "+v+")::numeric*1000000000";key=short(key+'_ns')
         if fmt=='google-datetime':
             frac="rpad(substring("+v+" from '[.]([0-9]+)'),9,'0')"
             cols.append((key+'_ns','smallint'));vals.append("CASE WHEN "+v+" IS NOT NULL THEN coalesce(right("+frac+",3)::integer,0) END")

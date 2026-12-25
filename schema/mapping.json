@@ -2504,7 +2504,7 @@
   {
     "pointer": "/exercise/metricsSummary/mobilityMetrics/avgGroundContactTimeDuration",
     "table": "workouts",
-    "column": "metrics_summary_mobility_metrics_avg_ground_contact__2cf809a90_ns",
+    "column": "metrics_summary_mobility_metrics_avg_ground_contact__dba245136",
     "type": "numeric",
     "source": "google-duration",
     "conversion": "google-duration",
@@ -2711,7 +2711,7 @@
   {
     "pointer": "/exercise/splitSummaries/*/metricsSummary/mobilityMetrics/avgGroundContactTimeDuration",
     "table": "workouts_split_summaries",
-    "column": "metrics_summary_mobility_metrics_avg_ground_contact__2cf809a90_ns",
+    "column": "metrics_summary_mobility_metrics_avg_ground_contact__dba245136",
     "type": "numeric",
     "source": "google-duration",
     "conversion": "google-duration",
@@ -2936,7 +2936,7 @@
   {
     "pointer": "/exercise/splits/*/metricsSummary/mobilityMetrics/avgGroundContactTimeDuration",
     "table": "workouts_splits",
-    "column": "metrics_summary_mobility_metrics_avg_ground_contact__2cf809a90_ns",
+    "column": "metrics_summary_mobility_metrics_avg_ground_contact__dba245136",
     "type": "numeric",
     "source": "google-duration",
     "conversion": "google-duration",
