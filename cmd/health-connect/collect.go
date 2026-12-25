@@ -90,10 +90,6 @@ func collect(ctx context.Context, db bob.DB) error {
 		failed = true
 		log.Print("history scheduling failed")
 	}
-	if err := runResync(ctx, db, r, id, owner); err != nil {
-		failed = true
-		log.Print("manual sync scheduling failed")
-	}
 	if failed {
 		return errors.New("collection finished with failures")
 	}
