@@ -4,5 +4,6 @@
 !cmd
 !provider
 !store
+!domain
 !graph
 !migrations

@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/stephenafamo/bob"
+	"github.com/walnuts1018/health-connect/domain"
 	"github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store"
 	"strings"
 	"time"
 )
@@ -114,14 +116,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		if _, err = tx.ExecContext(ctx, "DELETE FROM health.records WHERE id=$1", id); err != nil {
 			return err
 		}
-		ns := func(v *time.Time) any {
-			if v == nil {
-				return nil
-			}
-			return v.Nanosecond() % 1000
-		}
-		cs, ce := t.CivilStartTime.Value(), t.CivilEndTime.Value()
-		_, err = tx.ExecContext(ctx, `INSERT INTO health.records(id,kind,temporal_kind,start_at,end_at,civil_start_at,civil_end_at,observed_date,start_submicrosecond_ns,end_submicrosecond_ns,civil_start_submicrosecond_ns,civil_end_submicrosecond_ns) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, id, table, shape, t.StartTime, t.EndTime, cs, ce, (google.Civil{Date: p.Date}).Value(), ns(t.StartTime), ns(t.EndTime), ns(cs), ns(ce))
+		err = store.InsertRecord(ctx, tx, domain.Record{ID: id, Kind: table, TemporalKind: shape, Start: domain.Instant{Physical: t.StartTime, Civil: t.CivilStartTime.Value()}, End: domain.Instant{Physical: t.EndTime, Civil: t.CivilEndTime.Value()}, ObservedDate: (google.Civil{Date: p.Date}).Value()})
 		if err != nil {
 			return err
 		}
