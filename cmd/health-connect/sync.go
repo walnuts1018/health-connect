@@ -32,9 +32,9 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		return
 	}
 	defer func() {
-		tx.Rollback(ctx)
+		tx.Rollback(context.WithoutCancel(ctx))
 		if err != nil {
-			c.ExecContext(ctx, "UPDATE ops.coverage SET status='failed' WHERE stream_id=$1 AND window_key=$2", sid, window)
+			recordSnapshotFailure(ctx, c, sid, window, e.Version, err)
 		}
 	}()
 	seen := map[[32]byte]int{}
@@ -43,7 +43,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		var p google.Point
 		var m map[string]json.RawMessage
 		if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &m) != nil {
-			return errors.New("schema")
+			return &google.SchemaError{Payload: raw}
 		}
 		if rep == "resource" {
 			if e.Type == "identity" {
@@ -62,7 +62,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		agg := strings.HasSuffix(rep, "rollup")
 		for k := range m {
 			if k != e.Field && k != "name" && k != "dataPointName" && k != "dataSource" && !(agg && (k == "startTime" || k == "endTime" || k == "civilStartTime" || k == "civilEndTime")) {
-				return errors.New("unknown field")
+				return &google.SchemaError{Payload: raw}
 			}
 		}
 		value := m[e.Field]
@@ -70,7 +70,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			return nil
 		}
 		if value == nil || string(value) == "null" {
-			return errors.New("missing union")
+			return &google.SchemaError{Payload: raw}
 		}
 		table := e.Table
 		shape := map[string]string{"I": "interval", "S": "sample", "D": "daily", "E": "session", "C": "catalog"}[e.Shape]
@@ -82,7 +82,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		} else {
 			if rep != "resource" {
 				if err := json.Unmarshal(value, &p); err != nil {
-					return err
+					return &google.SchemaError{Payload: raw}
 				}
 			}
 			t = p.Interval
@@ -94,7 +94,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		}
 		queries, err := google.Projection(table, value)
 		if err != nil {
-			return err
+			return &google.SchemaError{Payload: raw}
 		}
 		name := p.Name
 		if rep == "resource" && e.Type != "pairedDevices" {
@@ -146,7 +146,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			d := json.NewDecoder(strings.NewReader(string(p.DataSource)))
 			d.DisallowUnknownFields()
 			if err := d.Decode(&source); err != nil {
-				return err
+				return &google.SchemaError{Payload: raw}
 			}
 			b, _ := json.Marshal(source)
 			fingerprint := sha256.Sum256(b)
