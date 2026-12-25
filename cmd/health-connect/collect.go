@@ -3,30 +3,22 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/stephenafamo/bob"
+	"github.com/walnuts1018/health-connect/oauth"
 	"github.com/walnuts1018/health-connect/provider/google"
-	"golang.org/x/oauth2"
-	"golang.org/x/time/rate"
 )
 
 func collect(ctx context.Context, db bob.DB) error {
 	env := os.Getenv
-	owner := env("EXPECTED_GOOGLE_HEALTH_USER_ID")
-	for _, name := range []string{"GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN", "EXPECTED_GOOGLE_HEALTH_USER_ID"} {
-		if env(name) == "" {
-			return fmt.Errorf("missing configuration: %s", name)
-		}
+	googleOAuth, err := oauth.NewGoogle(db)
+	if err != nil {
+		return err
 	}
-	cfg := oauth2.Config{ClientID: env("GOOGLE_CLIENT_ID"), ClientSecret: env("GOOGLE_CLIENT_SECRET"), Endpoint: oauth2.Endpoint{TokenURL: "https://oauth2.googleapis.com/token", AuthStyle: oauth2.AuthStyleInParams}}
-	client := cfg.Client(ctx, &oauth2.Token{RefreshToken: env("GOOGLE_REFRESH_TOKEN")})
-	client.Timeout = time.Minute
-	r := google.Reader{HTTP: client, Base: "https://health.googleapis.com", Limit: rate.NewLimiter(2, 2)}
 	historyStart := env("SYNC_HISTORY_START")
 	if historyStart == "" {
 		historyStart = "2007-01-01"
@@ -48,7 +40,15 @@ func collect(ctx context.Context, db bob.DB) error {
 	if !acquired {
 		return errors.New("another collection or migration owns the database lock")
 	}
-	id, err := bindAccount(ctx, db, r, owner)
+	r, id, owner, err := googleOAuth.Reader(ctx)
+	if errors.Is(err, oauth.ErrReauthorization) {
+		log.Print("Waiting for Google Health reauthorization")
+		return nil
+	}
+	if errors.Is(err, oauth.ErrNotAuthorized) {
+		log.Print("Waiting for initial Google Health consent")
+		return nil
+	}
 	if err != nil {
 		return err
 	}

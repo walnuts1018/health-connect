@@ -11,18 +11,26 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/stephenafamo/bob"
 	"github.com/walnuts1018/health-connect/graph"
+	"github.com/walnuts1018/health-connect/oauth"
 )
 
-const schemaVersion = 6
+const schemaVersion = 7
 
 func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	env := os.Getenv
 	mux := http.NewServeMux()
-	api, err := graph.New(ctx, db, env("OIDC_ISSUER"), env("OIDC_AUDIENCE"), env("EXPECTED_OWNER_SUBJECT"))
+	owner, err := graph.NewOwner(ctx, env("OIDC_ISSUER"), env("OIDC_AUDIENCE"), env("EXPECTED_OWNER_SUBJECT"))
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle("POST /graphql", api)
+	googleOAuth, err := oauth.NewGoogle(db)
+	if err != nil {
+		return nil, err
+	}
+	mux.Handle("POST /graphql", owner(graph.Handler(db)))
+	mux.Handle("POST /oauth/google/start", owner(http.HandlerFunc(googleOAuth.Start)))
+	mux.Handle("GET /oauth/google/status", owner(http.HandlerFunc(googleOAuth.Status)))
+	mux.HandleFunc("GET /oauth/google/callback", googleOAuth.Callback)
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		v, err := goose.GetDBVersionContext(r.Context(), db.DB)

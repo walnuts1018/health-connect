@@ -6,4 +6,5 @@
 !store
 !domain
 !graph
+!oauth
 !migrations

@@ -40,21 +40,30 @@ func fetch[T any](ctx context.Context, db bob.DB, q string, limit, offset int) (
 	}
 	return out, nil
 }
-func New(ctx context.Context, db bob.DB, issuer, audience, owner string) (http.Handler, error) {
+func NewOwner(ctx context.Context, issuer, audience, owner string) (func(http.Handler) http.Handler, error) {
 	if !strings.HasPrefix(issuer, "https://") || audience == "" || owner == "" {
 		return nil, errors.New("missing owner authentication")
 	}
-	p, err := oidc.NewProvider(ctx, issuer)
+	provider, err := oidc.NewProvider(ctx, issuer)
 	if err != nil {
 		return nil, err
 	}
-	verifier := p.Verifier(&oidc.Config{ClientID: audience})
-	return secured(db, owner, verifier), nil
+	verifier := provider.Verifier(&oidc.Config{ClientID: audience})
+	return func(next http.Handler) http.Handler { return requireOwner(next, owner, verifier) }, nil
 }
+
 func secured(db bob.DB, owner string, verifier *oidc.IDTokenVerifier) http.Handler {
+	return requireOwner(Handler(db), owner, verifier)
+}
+
+func Handler(db bob.DB) http.Handler {
 	srv := handler.New(NewExecutableSchema(Config{Resolvers: &Resolver{DB: db}}))
 	srv.AddTransport(transport.POST{})
 	srv.Use(extension.FixedComplexityLimit(150))
+	return http.MaxBytesHandler(srv, 64<<10)
+}
+
+func requireOwner(next http.Handler, owner string, verifier *oidc.IDTokenVerifier) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
@@ -73,7 +82,6 @@ func secured(db bob.DB, owner string, verifier *oidc.IDTokenVerifier) http.Handl
 			w.WriteHeader(403)
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
-		srv.ServeHTTP(w, r.WithContext(ctx))
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
