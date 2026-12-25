@@ -49,6 +49,9 @@ func New(ctx context.Context, db bob.DB, issuer, audience, owner string) (http.H
 		return nil, err
 	}
 	verifier := p.Verifier(&oidc.Config{ClientID: audience})
+	return secured(db, owner, verifier), nil
+}
+func secured(db bob.DB, owner string, verifier *oidc.IDTokenVerifier) http.Handler {
 	srv := handler.New(NewExecutableSchema(Config{Resolvers: &Resolver{DB: db}}))
 	srv.AddTransport(transport.POST{})
 	srv.Use(extension.FixedComplexityLimit(150))
@@ -72,5 +75,5 @@ func New(ctx context.Context, db bob.DB, issuer, audience, owner string) (http.H
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 		srv.ServeHTTP(w, r.WithContext(ctx))
-	}), nil
+	})
 }
