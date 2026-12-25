@@ -2,19 +2,16 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 	"github.com/stephenafamo/bob"
-	"github.com/walnuts1018/health-connect/graph"
 	"github.com/walnuts1018/health-connect/provider/google"
 	"github.com/walnuts1018/health-connect/store/models"
 	"golang.org/x/oauth2"
 	"golang.org/x/time/rate"
 	"log"
-	"net/http"
 	"os"
 	"os/signal"
 	"strings"
@@ -60,30 +57,23 @@ func execute(ctx context.Context) error {
 	default:
 		return errors.New("command")
 	}
+	srv, err := serve(ctx, db)
+	if err != nil {
+		return err
+	}
+	defer srv.Close()
 	owner := env("EXPECTED_GOOGLE_HEALTH_USER_ID")
-	for _, k := range []string{"GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN", "EXPECTED_GOOGLE_HEALTH_USER_ID"} {
-		if env(k) == "" {
-			return errors.New("configuration")
+	for _, name := range []string{"GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN", "EXPECTED_GOOGLE_HEALTH_USER_ID"} {
+		if env(name) == "" {
+			log.Print("Google Health configuration incomplete; sync is paused")
+			<-ctx.Done()
+			return ctx.Err()
 		}
 	}
 	cfg := oauth2.Config{ClientID: env("GOOGLE_CLIENT_ID"), ClientSecret: env("GOOGLE_CLIENT_SECRET"), Endpoint: oauth2.Endpoint{TokenURL: "https://oauth2.googleapis.com/token", AuthStyle: oauth2.AuthStyleInParams}}
 	client := cfg.Client(ctx, &oauth2.Token{RefreshToken: env("GOOGLE_REFRESH_TOKEN")})
 	client.Timeout = time.Minute
 	r := google.Reader{HTTP: client, Base: "https://health.googleapis.com", Limit: rate.NewLimiter(2, 2)}
-	if err := r.Read(ctx, google.Entry{Type: "identity", Version: "v4", Shape: "C"}, "resource", time.Time{}, func(raw json.RawMessage) error {
-		var identity google.GoogleIdentity
-		if json.Unmarshal(raw, &identity) != nil || identity.HealthUserId == nil || *identity.HealthUserId != owner {
-			return errors.New("identity mismatch")
-		}
-		return nil
-	}); err != nil {
-		return err
-	}
-	var id int64
-	err = db.QueryRowContext(ctx, "INSERT INTO health.provider_accounts(provider,external_subject) VALUES('google_health',$1) ON CONFLICT(provider) DO UPDATE SET provider=excluded.provider WHERE health.provider_accounts.external_subject=excluded.external_subject RETURNING id", owner).Scan(&id)
-	if err != nil {
-		return err
-	}
 	lock, err := db.Conn(ctx)
 	if err != nil {
 		return err
@@ -92,28 +82,6 @@ func execute(ctx context.Context) error {
 	var ok bool
 	if lock.QueryRowContext(ctx, "SELECT pg_try_advisory_lock(548392)").Scan(&ok) != nil || !ok {
 		return errors.New("leader")
-	}
-	if os.Args[1] == "run" {
-		mux := http.NewServeMux()
-		api, err := graph.New(ctx, db, env("OIDC_ISSUER"), env("OIDC_AUDIENCE"), env("EXPECTED_OWNER_SUBJECT"))
-		if err != nil {
-			return err
-		}
-		mux.Handle("POST /graphql", api)
-		mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
-		mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
-			v, err := goose.GetDBVersionContext(r.Context(), db.DB)
-			if err != nil || v != 6 {
-				w.WriteHeader(503)
-			}
-		})
-		srv := http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
-		defer srv.Close()
-		go func() {
-			if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
-				log.Fatal("http server failed")
-			}
-		}()
 	}
 	historyStart := env("SYNC_HISTORY_START")
 	if historyStart == "" {
@@ -124,6 +92,20 @@ func execute(ctx context.Context) error {
 		return errors.New("invalid history start")
 	}
 	for {
+		if err := lock.PingContext(ctx); err != nil {
+			return err
+		}
+		id, err := bindAccount(ctx, db, r, owner)
+		if err != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			log.Print("Google Health identity unavailable")
+			if err := waitSyncInterval(ctx); err != nil {
+				return err
+			}
+			continue
+		}
 		failed := false
 		today := time.Now().UTC().Truncate(24 * time.Hour)
 		for _, resource := range google.Resources {
@@ -169,10 +151,19 @@ func execute(ctx context.Context) error {
 		if failed {
 			log.Print("sync cycle finished with failures")
 		}
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(15 * time.Minute):
+		if err := waitSyncInterval(ctx); err != nil {
+			return err
 		}
+	}
+}
+
+func waitSyncInterval(ctx context.Context) error {
+	timer := time.NewTimer(15 * time.Minute)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
 	}
 }
