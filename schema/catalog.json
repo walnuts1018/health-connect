@@ -1,0 +1,282 @@
+[
+  [
+    "active-energy-burned",
+    "I",
+    "L R A",
+    "F",
+    "active_energy_expenditures"
+  ],
+  [
+    "active-minutes",
+    "I",
+    "L R A",
+    "F",
+    "active_minutes"
+  ],
+  [
+    "active-zone-minutes",
+    "I",
+    "L R A",
+    "F",
+    "active_zone_minutes"
+  ],
+  [
+    "activity-level",
+    "I",
+    "L R",
+    "F",
+    "activity_levels"
+  ],
+  [
+    "altitude",
+    "I",
+    "L R A",
+    "F",
+    "elevation_changes"
+  ],
+  [
+    "blood-glucose",
+    "S",
+    "L G R A",
+    "H",
+    "blood_glucose_measurements"
+  ],
+  [
+    "body-fat",
+    "S",
+    "L G R A",
+    "H",
+    "body_fat_measurements"
+  ],
+  [
+    "calories-in-heart-rate-zone",
+    "I",
+    "A",
+    "F",
+    "heart_rate_zone_energy_aggregates"
+  ],
+  [
+    "core-body-temperature",
+    "S",
+    "L G R A",
+    "H",
+    "body_temperature_measurements"
+  ],
+  [
+    "daily-heart-rate-variability",
+    "D",
+    "L R",
+    "H",
+    "daily_heart_rate_variability"
+  ],
+  [
+    "daily-heart-rate-zones",
+    "D",
+    "L R",
+    "H",
+    "daily_heart_rate_zone_sets"
+  ],
+  [
+    "daily-oxygen-saturation",
+    "D",
+    "L R",
+    "H",
+    "daily_oxygen_saturation"
+  ],
+  [
+    "daily-respiratory-rate",
+    "D",
+    "L R",
+    "H",
+    "daily_respiratory_rates"
+  ],
+  [
+    "daily-resting-heart-rate",
+    "D",
+    "L R",
+    "H",
+    "daily_resting_heart_rates"
+  ],
+  [
+    "daily-sleep-temperature-derivations",
+    "D",
+    "L R",
+    "H",
+    "daily_sleep_temperatures"
+  ],
+  [
+    "daily-vo2-max",
+    "D",
+    "L R",
+    "F",
+    "daily_vo2_max"
+  ],
+  [
+    "distance",
+    "I",
+    "L R A",
+    "F",
+    "distances"
+  ],
+  [
+    "electrocardiogram",
+    "E",
+    "L",
+    "ECG",
+    "electrocardiograms"
+  ],
+  [
+    "exercise",
+    "E",
+    "L G R",
+    "F",
+    "workouts"
+  ],
+  [
+    "floors",
+    "I",
+    "R A",
+    "F",
+    "floors_climbed"
+  ],
+  [
+    "food",
+    "C",
+    "L G",
+    "N",
+    "foods"
+  ],
+  [
+    "food-measurement-unit",
+    "C",
+    "L G",
+    "N",
+    "food_measurement_units"
+  ],
+  [
+    "heart-rate",
+    "S",
+    "L R A",
+    "H",
+    "heart_rates"
+  ],
+  [
+    "heart-rate-variability",
+    "S",
+    "L R",
+    "H",
+    "heart_rate_variability"
+  ],
+  [
+    "height",
+    "S",
+    "L G R",
+    "H",
+    "height_measurements"
+  ],
+  [
+    "hydration-log",
+    "E",
+    "L G R A",
+    "N",
+    "hydration_logs"
+  ],
+  [
+    "irregular-rhythm-notification",
+    "E",
+    "L",
+    "IRN",
+    "irregular_rhythm_notifications"
+  ],
+  [
+    "nutrition-log",
+    "E",
+    "L G R A",
+    "N",
+    "nutrition_logs"
+  ],
+  [
+    "oxygen-saturation",
+    "S",
+    "L R",
+    "H",
+    "oxygen_saturation_measurements"
+  ],
+  [
+    "respiratory-rate-sleep-summary",
+    "S",
+    "L R",
+    "H",
+    "sleep_respiratory_rate_summaries"
+  ],
+  [
+    "run-vo2-max",
+    "S",
+    "L R A",
+    "F",
+    "running_vo2_max"
+  ],
+  [
+    "sedentary-period",
+    "I",
+    "L R A",
+    "F",
+    "sedentary_periods"
+  ],
+  [
+    "skin-temperature-sensors (v4beta)",
+    "S",
+    "L",
+    "H",
+    "skin_temperature_samples"
+  ],
+  [
+    "sleep",
+    "E",
+    "L G R",
+    "S",
+    "sleep_sessions"
+  ],
+  [
+    "steps",
+    "I",
+    "L R A",
+    "F",
+    "step_counts"
+  ],
+  [
+    "swim-lengths-data",
+    "I",
+    "L R A",
+    "F",
+    "swim_lengths"
+  ],
+  [
+    "time-in-heart-rate-zone",
+    "I",
+    "L R A",
+    "F",
+    "heart_rate_zone_durations"
+  ],
+  [
+    "total-calories",
+    "I",
+    "A",
+    "F",
+    "total_energy_expenditure_aggregates"
+  ],
+  [
+    "vo2-max",
+    "S",
+    "L R",
+    "F",
+    "vo2_max_measurements"
+  ],
+  [
+    "weight",
+    "S",
+    "L G R A",
+    "H",
+    "weight_measurements"
+  ]
+]
