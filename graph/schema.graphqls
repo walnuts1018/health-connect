@@ -1,0 +1,1348 @@
+type Query {
+  active_energy_expenditures(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpenditures!]!
+  active_energy_expenditures_aggregates(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpendituresAggregates!]!
+  active_minutes(limit: Int! = 100, offset: Int! = 0): [ActiveMinutes!]!
+  active_minutes_active_minutes_by_activity_level(limit: Int! = 100, offset: Int! = 0): [ActiveMinutesActiveMinutesByActivityLevel!]!
+  active_minutes_aggregates(limit: Int! = 100, offset: Int! = 0): [ActiveMinutesAggregates!]!
+  active_minutes_aggregates_active_minutes_rollup_by_a_34050c1c6(limit: Int! = 100, offset: Int! = 0): [ActiveMinutesAggregatesActiveMinutesRollupByA34050C1C6!]!
+  active_zone_minutes(limit: Int! = 100, offset: Int! = 0): [ActiveZoneMinutes!]!
+  active_zone_minutes_aggregates(limit: Int! = 100, offset: Int! = 0): [ActiveZoneMinutesAggregates!]!
+  activity_levels(limit: Int! = 100, offset: Int! = 0): [ActivityLevels!]!
+  blood_glucose_measurements(limit: Int! = 100, offset: Int! = 0): [BloodGlucoseMeasurements!]!
+  blood_glucose_measurements_aggregates(limit: Int! = 100, offset: Int! = 0): [BloodGlucoseMeasurementsAggregates!]!
+  body_fat_measurements(limit: Int! = 100, offset: Int! = 0): [BodyFatMeasurements!]!
+  body_fat_measurements_aggregates(limit: Int! = 100, offset: Int! = 0): [BodyFatMeasurementsAggregates!]!
+  body_temperature_measurements(limit: Int! = 100, offset: Int! = 0): [BodyTemperatureMeasurements!]!
+  body_temperature_measurements_aggregates(limit: Int! = 100, offset: Int! = 0): [BodyTemperatureMeasurementsAggregates!]!
+  daily_heart_rate_variability(limit: Int! = 100, offset: Int! = 0): [DailyHeartRateVariability!]!
+  daily_heart_rate_zone_sets(limit: Int! = 100, offset: Int! = 0): [DailyHeartRateZoneSets!]!
+  daily_heart_rate_zone_sets_heart_rate_zones(limit: Int! = 100, offset: Int! = 0): [DailyHeartRateZoneSetsHeartRateZones!]!
+  daily_oxygen_saturation(limit: Int! = 100, offset: Int! = 0): [DailyOxygenSaturation!]!
+  daily_respiratory_rates(limit: Int! = 100, offset: Int! = 0): [DailyRespiratoryRates!]!
+  daily_resting_heart_rates(limit: Int! = 100, offset: Int! = 0): [DailyRestingHeartRates!]!
+  daily_sleep_temperatures(limit: Int! = 100, offset: Int! = 0): [DailySleepTemperatures!]!
+  daily_vo2_max(limit: Int! = 100, offset: Int! = 0): [DailyVo2Max!]!
+  distances(limit: Int! = 100, offset: Int! = 0): [Distances!]!
+  distances_aggregates(limit: Int! = 100, offset: Int! = 0): [DistancesAggregates!]!
+  electrocardiograms(limit: Int! = 100, offset: Int! = 0): [Electrocardiograms!]!
+  electrocardiograms_waveform_samples(limit: Int! = 100, offset: Int! = 0): [ElectrocardiogramsWaveformSamples!]!
+  elevation_changes(limit: Int! = 100, offset: Int! = 0): [ElevationChanges!]!
+  elevation_changes_aggregates(limit: Int! = 100, offset: Int! = 0): [ElevationChangesAggregates!]!
+  floors_climbed(limit: Int! = 100, offset: Int! = 0): [FloorsClimbed!]!
+  floors_climbed_aggregates(limit: Int! = 100, offset: Int! = 0): [FloorsClimbedAggregates!]!
+  food_measurement_units(limit: Int! = 100, offset: Int! = 0): [FoodMeasurementUnits!]!
+  foods(limit: Int! = 100, offset: Int! = 0): [Foods!]!
+  foods_nutrients(limit: Int! = 100, offset: Int! = 0): [FoodsNutrients!]!
+  foods_servings(limit: Int! = 100, offset: Int! = 0): [FoodsServings!]!
+  google_data_source(limit: Int! = 100, offset: Int! = 0): [GoogleDataSource!]!
+  google_identity(limit: Int! = 100, offset: Int! = 0): [GoogleIdentity!]!
+  google_irn_profile(limit: Int! = 100, offset: Int! = 0): [GoogleIrnProfile!]!
+  google_paired_device(limit: Int! = 100, offset: Int! = 0): [GooglePairedDevice!]!
+  google_paired_device_features(limit: Int! = 100, offset: Int! = 0): [GooglePairedDeviceFeatures!]!
+  google_profile(limit: Int! = 100, offset: Int! = 0): [GoogleProfile!]!
+  google_settings(limit: Int! = 100, offset: Int! = 0): [GoogleSettings!]!
+  heart_rate_variability(limit: Int! = 100, offset: Int! = 0): [HeartRateVariability!]!
+  heart_rate_variability_personal_ranges(limit: Int! = 100, offset: Int! = 0): [HeartRateVariabilityPersonalRanges!]!
+  heart_rate_zone_durations(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneDurations!]!
+  heart_rate_zone_durations_aggregates(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneDurationsAggregates!]!
+  heart_rate_zone_durations_aggregates_time_in_heart_rate_zones(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneDurationsAggregatesTimeInHeartRateZones!]!
+  heart_rate_zone_energy_aggregates(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneEnergyAggregates!]!
+  heart_rate_zone_energy_aggregates_calories_in_heart_rate_zones(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones!]!
+  heart_rates(limit: Int! = 100, offset: Int! = 0): [HeartRates!]!
+  heart_rates_aggregates(limit: Int! = 100, offset: Int! = 0): [HeartRatesAggregates!]!
+  height_measurements(limit: Int! = 100, offset: Int! = 0): [HeightMeasurements!]!
+  hydration_logs(limit: Int! = 100, offset: Int! = 0): [HydrationLogs!]!
+  hydration_logs_aggregates(limit: Int! = 100, offset: Int! = 0): [HydrationLogsAggregates!]!
+  irregular_rhythm_notifications(limit: Int! = 100, offset: Int! = 0): [IrregularRhythmNotifications!]!
+  irregular_rhythm_notifications_alert_windows_heart_beats(limit: Int! = 100, offset: Int! = 0): [IrregularRhythmNotificationsAlertWindowsHeartBeats!]!
+  irregular_rhythm_notifications_alert_windows_model(limit: Int! = 100, offset: Int! = 0): [IrregularRhythmNotificationsAlertWindowsModel!]!
+  nutrition_logs(limit: Int! = 100, offset: Int! = 0): [NutritionLogs!]!
+  nutrition_logs_aggregates(limit: Int! = 100, offset: Int! = 0): [NutritionLogsAggregates!]!
+  nutrition_logs_aggregates_nutrients(limit: Int! = 100, offset: Int! = 0): [NutritionLogsAggregatesNutrients!]!
+  nutrition_logs_nutrients(limit: Int! = 100, offset: Int! = 0): [NutritionLogsNutrients!]!
+  origins(limit: Int! = 100, offset: Int! = 0): [Origins!]!
+  oxygen_saturation_measurements(limit: Int! = 100, offset: Int! = 0): [OxygenSaturationMeasurements!]!
+  records(limit: Int! = 100, offset: Int! = 0): [Records!]!
+  resting_heart_rate_personal_ranges(limit: Int! = 100, offset: Int! = 0): [RestingHeartRatePersonalRanges!]!
+  running_vo2_max(limit: Int! = 100, offset: Int! = 0): [RunningVo2Max!]!
+  running_vo2_max_aggregates(limit: Int! = 100, offset: Int! = 0): [RunningVo2MaxAggregates!]!
+  sedentary_periods(limit: Int! = 100, offset: Int! = 0): [SedentaryPeriods!]!
+  sedentary_periods_aggregates(limit: Int! = 100, offset: Int! = 0): [SedentaryPeriodsAggregates!]!
+  skin_temperature_samples(limit: Int! = 100, offset: Int! = 0): [SkinTemperatureSamples!]!
+  skin_temperature_samples_sensor_data(limit: Int! = 100, offset: Int! = 0): [SkinTemperatureSamplesSensorData!]!
+  sleep_respiratory_rate_summaries(limit: Int! = 100, offset: Int! = 0): [SleepRespiratoryRateSummaries!]!
+  sleep_sessions(limit: Int! = 100, offset: Int! = 0): [SleepSessions!]!
+  sleep_sessions_out_of_bed_segments(limit: Int! = 100, offset: Int! = 0): [SleepSessionsOutOfBedSegments!]!
+  sleep_sessions_short_awakenings(limit: Int! = 100, offset: Int! = 0): [SleepSessionsShortAwakenings!]!
+  sleep_sessions_stages(limit: Int! = 100, offset: Int! = 0): [SleepSessionsStages!]!
+  sleep_sessions_summary_stages_summary(limit: Int! = 100, offset: Int! = 0): [SleepSessionsSummaryStagesSummary!]!
+  step_counts(limit: Int! = 100, offset: Int! = 0): [StepCounts!]!
+  step_counts_aggregates(limit: Int! = 100, offset: Int! = 0): [StepCountsAggregates!]!
+  swim_lengths(limit: Int! = 100, offset: Int! = 0): [SwimLengths!]!
+  swim_lengths_aggregates(limit: Int! = 100, offset: Int! = 0): [SwimLengthsAggregates!]!
+  total_energy_expenditure_aggregates(limit: Int! = 100, offset: Int! = 0): [TotalEnergyExpenditureAggregates!]!
+  vo2_max_measurements(limit: Int! = 100, offset: Int! = 0): [Vo2MaxMeasurements!]!
+  weight_measurements(limit: Int! = 100, offset: Int! = 0): [WeightMeasurements!]!
+  weight_measurements_aggregates(limit: Int! = 100, offset: Int! = 0): [WeightMeasurementsAggregates!]!
+  workouts(limit: Int! = 100, offset: Int! = 0): [Workouts!]!
+  workouts_exercise_events(limit: Int! = 100, offset: Int! = 0): [WorkoutsExerciseEvents!]!
+  workouts_split_summaries(limit: Int! = 100, offset: Int! = 0): [WorkoutsSplitSummaries!]!
+  workouts_splits(limit: Int! = 100, offset: Int! = 0): [WorkoutsSplits!]!
+}
+type ActiveEnergyExpenditures {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kcal: String
+  kind: String
+}
+type ActiveEnergyExpendituresAggregates {
+  record_id: String
+  kcal_sum: String
+  kind: String
+}
+type ActiveMinutes {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type ActiveMinutesActiveMinutesByActivityLevel {
+  record_id: String
+  ord0: String
+  active_minutes: String
+  activity_level: String
+}
+type ActiveMinutesAggregates {
+  record_id: String
+  kind: String
+}
+type ActiveMinutesAggregatesActiveMinutesRollupByA34050C1C6 {
+  record_id: String
+  ord0: String
+  active_minutes_sum: String
+  activity_level: String
+}
+type ActiveZoneMinutes {
+  record_id: String
+  active_zone_minutes: String
+  heart_rate_zone: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type ActiveZoneMinutesAggregates {
+  record_id: String
+  sum_in_cardio_heart_zone: String
+  sum_in_fat_burn_heart_zone: String
+  sum_in_peak_heart_zone: String
+  kind: String
+}
+type ActivityLevels {
+  record_id: String
+  activity_level_type: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type BloodGlucoseMeasurements {
+  record_id: String
+  blood_glucose_milligrams_per_deciliter: String
+  meal_type: String
+  measurement_source: String
+  measurement_timing: String
+  notes: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  specimen: String
+  kind: String
+}
+type BloodGlucoseMeasurementsAggregates {
+  record_id: String
+  blood_glucose_milligrams_per_deciliter_avg: String
+  kind: String
+}
+type BodyFatMeasurements {
+  record_id: String
+  percentage: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type BodyFatMeasurementsAggregates {
+  record_id: String
+  body_fat_percentage_avg: String
+  kind: String
+}
+type BodyTemperatureMeasurements {
+  record_id: String
+  id: String
+  measurement_location: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  temperature_celsius: String
+  kind: String
+}
+type BodyTemperatureMeasurementsAggregates {
+  record_id: String
+  temperature_celsius_avg: String
+  temperature_celsius_max: String
+  temperature_celsius_min: String
+  kind: String
+}
+type DailyHeartRateVariability {
+  record_id: String
+  average_heart_rate_variability_milliseconds: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  deep_sleep_root_mean_square_of_successive_difference_298f5964c: String
+  entropy: String
+  non_rem_heart_rate_beats_per_minute: String
+  kind: String
+}
+type DailyHeartRateZoneSets {
+  record_id: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  kind: String
+}
+type DailyHeartRateZoneSetsHeartRateZones {
+  record_id: String
+  ord0: String
+  heart_rate_zone_type: String
+  max_beats_per_minute: String
+  min_beats_per_minute: String
+}
+type DailyOxygenSaturation {
+  record_id: String
+  average_percentage: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  lower_bound_percentage: String
+  standard_deviation_percentage: String
+  upper_bound_percentage: String
+  kind: String
+}
+type DailyRespiratoryRates {
+  record_id: String
+  breaths_per_minute: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  kind: String
+}
+type DailyRestingHeartRates {
+  record_id: String
+  beats_per_minute: String
+  daily_resting_heart_rate_metadata_calculation_method: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  kind: String
+}
+type DailySleepTemperatures {
+  record_id: String
+  baseline_temperature_celsius: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  nightly_temperature_celsius: String
+  relative_nightly_stddev30d_celsius: String
+  kind: String
+}
+type DailyVo2Max {
+  record_id: String
+  cardio_fitness_level: String
+  date_day: Int
+  date_month: Int
+  date_year: Int
+  estimated: Boolean
+  vo2_max: String
+  vo2_max_covariance: String
+  kind: String
+}
+type Distances {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  meters: String
+  kind: String
+}
+type DistancesAggregates {
+  record_id: String
+  millimeters_sum: String
+  kind: String
+}
+type Electrocardiograms {
+  record_id: String
+  beats_per_minute_avg: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  lead_number: Int
+  medical_device_info_algorithm_version: String
+  medical_device_info_device_model: String
+  medical_device_info_feature_version: String
+  medical_device_info_firmware_version: String
+  medical_device_info_service_version: String
+  millivolts_scaling_factor: Int
+  result_classification: String
+  sampling_frequency_hertz: Int
+  kind: String
+}
+type ElectrocardiogramsWaveformSamples {
+  record_id: String
+  ord0: String
+  value: Int
+}
+type ElevationChanges {
+  record_id: String
+  gain_millimeters: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type ElevationChangesAggregates {
+  record_id: String
+  gain_millimeters_sum: String
+  kind: String
+}
+type FloorsClimbed {
+  record_id: String
+  count: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type FloorsClimbedAggregates {
+  record_id: String
+  count_sum: String
+  kind: String
+}
+type FoodMeasurementUnits {
+  record_id: String
+  display_name: String
+  plural_display_name: String
+  kind: String
+}
+type Foods {
+  record_id: String
+  access_level: String
+  brand: String
+  default_serving_amount: String
+  default_serving_food_measurement_unit: String
+  default_serving_food_measurement_unit_display_name: String
+  default_serving_food_measurement_unit_display_name_plural: String
+  default_serving_multiplier: String
+  description: String
+  display_name: String
+  energy_avg_kcal: String
+  energy_avg_user_provided_unit: String
+  energy_from_fat_kcal: String
+  energy_from_fat_user_provided_unit: String
+  energy_max_kcal: String
+  energy_max_user_provided_unit: String
+  energy_min_kcal: String
+  energy_min_user_provided_unit: String
+  language_code: String
+  meal_type: String
+  total_carbohydrate_grams: String
+  total_carbohydrate_user_provided_unit: String
+  total_fat_grams: String
+  total_fat_user_provided_unit: String
+  kind: String
+}
+type FoodsNutrients {
+  record_id: String
+  ord0: String
+  nutrient: String
+  quantity_grams: String
+  quantity_user_provided_unit: String
+}
+type FoodsServings {
+  record_id: String
+  ord0: String
+  amount: String
+  food_measurement_unit: String
+  food_measurement_unit_display_name: String
+  food_measurement_unit_display_name_plural: String
+  multiplier: String
+}
+type GoogleDataSource {
+  record_id: String
+  application_google_web_client_id: String
+  application_package_name: String
+  application_web_client_id: String
+  device_display_name: String
+  device_form_factor: String
+  device_manufacturer: String
+  platform: String
+  recording_method: String
+  kind: String
+}
+type GoogleIdentity {
+  record_id: String
+  name: String
+  kind: String
+}
+type GoogleIrnProfile {
+  record_id: String
+  enrollment_status: Boolean
+  name: String
+  onboarding_status: Boolean
+  update_time_ns: Int
+  update_time: String
+  kind: String
+}
+type GooglePairedDevice {
+  record_id: String
+  battery_level: Int
+  battery_status: String
+  device_type: String
+  device_version: String
+  last_sync_time_ns: Int
+  last_sync_time: String
+  name: String
+  kind: String
+}
+type GooglePairedDeviceFeatures {
+  record_id: String
+  ord0: String
+  value: String
+}
+type GoogleProfile {
+  record_id: String
+  age: Int
+  auto_running_stride_length_mm: Int
+  auto_walking_stride_length_mm: Int
+  membership_start_date_day: Int
+  membership_start_date_month: Int
+  membership_start_date_year: Int
+  name: String
+  user_configured_running_stride_length_mm: Int
+  user_configured_walking_stride_length_mm: Int
+  kind: String
+}
+type GoogleSettings {
+  record_id: String
+  auto_stride_enabled: Boolean
+  distance_unit: String
+  food_language_code: String
+  glucose_unit: String
+  height_unit: String
+  language_locale: String
+  name: String
+  stride_length_running_type: String
+  stride_length_walking_type: String
+  swim_unit: String
+  temperature_unit: String
+  time_zone: String
+  utc_offset_ns: String
+  water_unit: String
+  weight_unit: String
+  kind: String
+}
+type HeartRateVariability {
+  record_id: String
+  metadata_high_frequency_power: String
+  metadata_low_frequency_power: String
+  root_mean_square_of_successive_differences_milliseconds: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  standard_deviation_milliseconds: String
+  kind: String
+}
+type HeartRateVariabilityPersonalRanges {
+  record_id: String
+  average_heart_rate_variability_milliseconds_max: String
+  average_heart_rate_variability_milliseconds_min: String
+  kind: String
+}
+type HeartRateZoneDurations {
+  record_id: String
+  heart_rate_zone_type: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type HeartRateZoneDurationsAggregates {
+  record_id: String
+  kind: String
+}
+type HeartRateZoneDurationsAggregatesTimeInHeartRateZones {
+  record_id: String
+  ord0: String
+  duration_ns: String
+  heart_rate_zone: String
+}
+type HeartRateZoneEnergyAggregates {
+  record_id: String
+  kind: String
+}
+type HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones {
+  record_id: String
+  ord0: String
+  heart_rate_zone: String
+  kcal: String
+}
+type HeartRates {
+  record_id: String
+  beats_per_minute: String
+  metadata_motion_context: String
+  metadata_sensor_location: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type HeartRatesAggregates {
+  record_id: String
+  beats_per_minute_avg: String
+  beats_per_minute_max: String
+  beats_per_minute_min: String
+  kind: String
+}
+type HeightMeasurements {
+  record_id: String
+  meters: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type HydrationLogs {
+  record_id: String
+  amount_consumed_milliliters: String
+  amount_consumed_user_provided_unit: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type HydrationLogsAggregates {
+  record_id: String
+  amount_consumed_milliliters_sum: String
+  amount_consumed_user_provided_unit_last: String
+  kind: String
+}
+type IrregularRhythmNotifications {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  medical_device_info_algorithm_version: String
+  medical_device_info_device_model: String
+  medical_device_info_feature_version: String
+  medical_device_info_firmware_version: String
+  medical_device_info_service_version: String
+  kind: String
+}
+type IrregularRhythmNotificationsAlertWindowsHeartBeats {
+  record_id: String
+  ord0: String
+  ord1: String
+  beats_per_minute: Int
+  civil_time_date_day: Int
+  civil_time_date_month: Int
+  civil_time_date_year: Int
+  civil_time_time_hours: Int
+  civil_time_time_minutes: Int
+  civil_time_time_nanos: Int
+  civil_time_time_seconds: Int
+  physical_time_ns: Int
+  physical_time: String
+  utc_offset_ns: String
+}
+type IrregularRhythmNotificationsAlertWindowsModel {
+  record_id: String
+  ord0: String
+  civil_end_time_date_day: Int
+  civil_end_time_date_month: Int
+  civil_end_time_date_year: Int
+  civil_end_time_time_hours: Int
+  civil_end_time_time_minutes: Int
+  civil_end_time_time_nanos: Int
+  civil_end_time_time_seconds: Int
+  civil_start_time_date_day: Int
+  civil_start_time_date_month: Int
+  civil_start_time_date_year: Int
+  civil_start_time_time_hours: Int
+  civil_start_time_time_minutes: Int
+  civil_start_time_time_nanos: Int
+  civil_start_time_time_seconds: Int
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  positive: Boolean
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+}
+type NutritionLogs {
+  record_id: String
+  energy_kcal: String
+  energy_user_provided_unit: String
+  energy_from_fat_kcal: String
+  energy_from_fat_user_provided_unit: String
+  food: String
+  food_display_name: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  meal_type: String
+  serving_amount: String
+  serving_food_measurement_unit: String
+  serving_food_measurement_unit_display_name: String
+  total_carbohydrate_grams: String
+  total_carbohydrate_user_provided_unit: String
+  total_fat_grams: String
+  total_fat_user_provided_unit: String
+  kind: String
+}
+type NutritionLogsAggregates {
+  record_id: String
+  energy_kcal_sum: String
+  energy_user_provided_unit_last: String
+  energy_from_fat_kcal_sum: String
+  energy_from_fat_user_provided_unit_last: String
+  total_carbohydrate_grams_sum: String
+  total_carbohydrate_user_provided_unit_last: String
+  total_fat_grams_sum: String
+  total_fat_user_provided_unit_last: String
+  kind: String
+}
+type NutritionLogsAggregatesNutrients {
+  record_id: String
+  ord0: String
+  nutrient: String
+  quantity_grams_sum: String
+  quantity_user_provided_unit_last: String
+}
+type NutritionLogsNutrients {
+  record_id: String
+  ord0: String
+  nutrient: String
+  quantity_grams: String
+  quantity_user_provided_unit: String
+}
+type Origins {
+  id: String
+  provider_account_id: String
+  platform: String
+  recording_method: String
+  app_identifier: String
+  device_manufacturer: String
+  device_display_name: String
+  device_form_factor: String
+}
+type OxygenSaturationMeasurements {
+  record_id: String
+  percentage: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type Records {
+  id: String
+  kind: String
+  origin_id: String
+  temporal_kind: String
+  start_at: String
+  end_at: String
+  start_submicrosecond_ns: Int
+  end_submicrosecond_ns: Int
+  start_offset_ns: String
+  end_offset_ns: String
+  civil_start_at: String
+  civil_end_at: String
+  civil_start_submicrosecond_ns: Int
+  civil_end_submicrosecond_ns: Int
+  observed_date: String
+}
+type RestingHeartRatePersonalRanges {
+  record_id: String
+  beats_per_minute_max: String
+  beats_per_minute_min: String
+  kind: String
+}
+type RunningVo2Max {
+  record_id: String
+  run_vo2_max: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type RunningVo2MaxAggregates {
+  record_id: String
+  rate_avg: String
+  rate_max: String
+  rate_min: String
+  kind: String
+}
+type SedentaryPeriods {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type SedentaryPeriodsAggregates {
+  record_id: String
+  duration_sum_ns: String
+  kind: String
+}
+type SkinTemperatureSamples {
+  record_id: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type SkinTemperatureSamplesSensorData {
+  record_id: String
+  ord0: String
+  metadata_measurement_location: String
+  metadata_measurement_state: String
+  metadata_sensor_type: String
+  temperature_celsius: String
+}
+type SleepRespiratoryRateSummaries {
+  record_id: String
+  deep_sleep_stats_breaths_per_minute: String
+  deep_sleep_stats_signal_to_noise: String
+  deep_sleep_stats_standard_deviation: String
+  full_sleep_stats_breaths_per_minute: String
+  full_sleep_stats_signal_to_noise: String
+  full_sleep_stats_standard_deviation: String
+  light_sleep_stats_breaths_per_minute: String
+  light_sleep_stats_signal_to_noise: String
+  light_sleep_stats_standard_deviation: String
+  rem_sleep_stats_breaths_per_minute: String
+  rem_sleep_stats_signal_to_noise: String
+  rem_sleep_stats_standard_deviation: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kind: String
+}
+type SleepSessions {
+  record_id: String
+  create_time_ns: Int
+  create_time: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  metadata_external_id: String
+  metadata_main_sleep: Boolean
+  metadata_manually_edited: Boolean
+  metadata_nap: Boolean
+  metadata_processed: Boolean
+  metadata_stages_status: String
+  summary_minutes_after_wake_up: String
+  summary_minutes_asleep: String
+  summary_minutes_awake: String
+  summary_minutes_in_sleep_period: String
+  summary_minutes_to_fall_asleep: String
+  type: String
+  update_time_ns: Int
+  update_time: String
+  kind: String
+}
+type SleepSessionsOutOfBedSegments {
+  record_id: String
+  ord0: String
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+}
+type SleepSessionsShortAwakenings {
+  record_id: String
+  ord0: String
+  create_time_ns: Int
+  create_time: String
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+  type: String
+  update_time_ns: Int
+  update_time: String
+}
+type SleepSessionsStages {
+  record_id: String
+  ord0: String
+  create_time_ns: Int
+  create_time: String
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+  type: String
+  update_time_ns: Int
+  update_time: String
+}
+type SleepSessionsSummaryStagesSummary {
+  record_id: String
+  ord0: String
+  count: String
+  minutes: String
+  type: String
+}
+type StepCounts {
+  record_id: String
+  count: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  kind: String
+}
+type StepCountsAggregates {
+  record_id: String
+  count_sum: String
+  kind: String
+}
+type SwimLengths {
+  record_id: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  stroke_count: String
+  swim_stroke_type: String
+  kind: String
+}
+type SwimLengthsAggregates {
+  record_id: String
+  stroke_count_sum: String
+  kind: String
+}
+type TotalEnergyExpenditureAggregates {
+  record_id: String
+  kcal_sum: String
+  kind: String
+}
+type Vo2MaxMeasurements {
+  record_id: String
+  measurement_method: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  vo2_max: String
+  kind: String
+}
+type WeightMeasurements {
+  record_id: String
+  notes: String
+  sample_time_civil_time_date_day: Int
+  sample_time_civil_time_date_month: Int
+  sample_time_civil_time_date_year: Int
+  sample_time_civil_time_time_hours: Int
+  sample_time_civil_time_time_minutes: Int
+  sample_time_civil_time_time_nanos: Int
+  sample_time_civil_time_time_seconds: Int
+  sample_time_physical_time_ns: Int
+  sample_time_physical_time: String
+  sample_time_utc_offset_ns: String
+  kilograms: String
+  kind: String
+}
+type WeightMeasurementsAggregates {
+  record_id: String
+  weight_grams_avg: String
+  kind: String
+}
+type Workouts {
+  record_id: String
+  active_duration_ns: String
+  create_time_ns: Int
+  create_time: String
+  display_name: String
+  exercise_metadata_has_gps: Boolean
+  exercise_metadata_pool_length_millimeters: String
+  exercise_type: String
+  interval_civil_end_time_date_day: Int
+  interval_civil_end_time_date_month: Int
+  interval_civil_end_time_date_year: Int
+  interval_civil_end_time_time_hours: Int
+  interval_civil_end_time_time_minutes: Int
+  interval_civil_end_time_time_nanos: Int
+  interval_civil_end_time_time_seconds: Int
+  interval_civil_start_time_date_day: Int
+  interval_civil_start_time_date_month: Int
+  interval_civil_start_time_date_year: Int
+  interval_civil_start_time_time_hours: Int
+  interval_civil_start_time_time_minutes: Int
+  interval_civil_start_time_time_nanos: Int
+  interval_civil_start_time_time_seconds: Int
+  interval_end_time_ns: Int
+  interval_end_time: String
+  interval_end_utc_offset_ns: String
+  interval_start_time_ns: Int
+  interval_start_time: String
+  interval_start_utc_offset_ns: String
+  metrics_summary_active_zone_minutes: String
+  metrics_summary_average_heart_rate_beats_per_minute: String
+  metrics_summary_average_pace_seconds_per_meter: String
+  metrics_summary_average_speed_millimeters_per_second: String
+  metrics_summary_calories_kcal: String
+  metrics_summary_distance_millimeters: String
+  metrics_summary_elevation_gain_millimeters: String
+  metrics_summary_heart_rate_zone_durations_light_time_ns: String
+  metrics_summary_heart_rate_zone_durations_moderate_time_ns: String
+  metrics_summary_heart_rate_zone_durations_peak_time_ns: String
+  metrics_summary_heart_rate_zone_durations_vigorous_time_ns: String
+  metrics_summary_mobility_metrics_avg_cadence_steps_per_minute: String
+  metrics_summary_mobility_metrics_avg_ground_contact__dba245136: String
+  metrics_summary_mobility_metrics_avg_stride_length_millimeters: String
+  metrics_summary_mobility_metrics_avg_vertical_oscill_3a66ee1ab: String
+  metrics_summary_mobility_metrics_avg_vertical_ratio: String
+  metrics_summary_run_vo2_max: String
+  metrics_summary_steps: String
+  metrics_summary_total_swim_lengths: String
+  notes: String
+  update_time_ns: Int
+  update_time: String
+  kind: String
+}
+type WorkoutsExerciseEvents {
+  record_id: String
+  ord0: String
+  event_time_ns: Int
+  event_time: String
+  event_utc_offset_ns: String
+  exercise_event_type: String
+}
+type WorkoutsSplitSummaries {
+  record_id: String
+  ord0: String
+  active_duration_ns: String
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  metrics_summary_active_zone_minutes: String
+  metrics_summary_average_heart_rate_beats_per_minute: String
+  metrics_summary_average_pace_seconds_per_meter: String
+  metrics_summary_average_speed_millimeters_per_second: String
+  metrics_summary_calories_kcal: String
+  metrics_summary_distance_millimeters: String
+  metrics_summary_elevation_gain_millimeters: String
+  metrics_summary_heart_rate_zone_durations_light_time_ns: String
+  metrics_summary_heart_rate_zone_durations_moderate_time_ns: String
+  metrics_summary_heart_rate_zone_durations_peak_time_ns: String
+  metrics_summary_heart_rate_zone_durations_vigorous_time_ns: String
+  metrics_summary_mobility_metrics_avg_cadence_steps_per_minute: String
+  metrics_summary_mobility_metrics_avg_ground_contact__dba245136: String
+  metrics_summary_mobility_metrics_avg_stride_length_millimeters: String
+  metrics_summary_mobility_metrics_avg_vertical_oscill_3a66ee1ab: String
+  metrics_summary_mobility_metrics_avg_vertical_ratio: String
+  metrics_summary_run_vo2_max: String
+  metrics_summary_steps: String
+  metrics_summary_total_swim_lengths: String
+  split_type: String
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+}
+type WorkoutsSplits {
+  record_id: String
+  ord0: String
+  active_duration_ns: String
+  end_time_ns: Int
+  end_time: String
+  end_utc_offset_ns: String
+  metrics_summary_active_zone_minutes: String
+  metrics_summary_average_heart_rate_beats_per_minute: String
+  metrics_summary_average_pace_seconds_per_meter: String
+  metrics_summary_average_speed_millimeters_per_second: String
+  metrics_summary_calories_kcal: String
+  metrics_summary_distance_millimeters: String
+  metrics_summary_elevation_gain_millimeters: String
+  metrics_summary_heart_rate_zone_durations_light_time_ns: String
+  metrics_summary_heart_rate_zone_durations_moderate_time_ns: String
+  metrics_summary_heart_rate_zone_durations_peak_time_ns: String
+  metrics_summary_heart_rate_zone_durations_vigorous_time_ns: String
+  metrics_summary_mobility_metrics_avg_cadence_steps_per_minute: String
+  metrics_summary_mobility_metrics_avg_ground_contact__dba245136: String
+  metrics_summary_mobility_metrics_avg_stride_length_millimeters: String
+  metrics_summary_mobility_metrics_avg_vertical_oscill_3a66ee1ab: String
+  metrics_summary_mobility_metrics_avg_vertical_ratio: String
+  metrics_summary_run_vo2_max: String
+  metrics_summary_steps: String
+  metrics_summary_total_swim_lengths: String
+  split_type: String
+  start_time_ns: Int
+  start_time: String
+  start_utc_offset_ns: String
+}

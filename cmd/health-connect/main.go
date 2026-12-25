@@ -8,6 +8,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 	"github.com/stephenafamo/bob"
+	"github.com/walnuts1018/health-connect/graph"
 	"github.com/walnuts1018/health-connect/provider/google"
 	"github.com/walnuts1018/health-connect/store/models"
 	"golang.org/x/oauth2"
@@ -93,6 +94,11 @@ func execute(ctx context.Context) error {
 	}
 	if os.Args[1] == "run" {
 		mux := http.NewServeMux()
+		api, err := graph.New(ctx, db, env("OIDC_ISSUER"), env("OIDC_AUDIENCE"), env("EXPECTED_OWNER_SUBJECT"))
+		if err != nil {
+			return err
+		}
+		mux.Handle("POST /graphql", api)
 		mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 		mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 			v, err := goose.GetDBVersionContext(r.Context(), db.DB)

@@ -1,0 +1,76 @@
+package graph
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"github.com/99designs/gqlgen/graphql/handler"
+	"github.com/99designs/gqlgen/graphql/handler/extension"
+	"github.com/99designs/gqlgen/graphql/handler/transport"
+	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/stephenafamo/bob"
+	"net/http"
+	"strings"
+	"time"
+)
+
+type Resolver struct{ DB bob.DB }
+
+func (r *Resolver) Query() QueryResolver { return r }
+func fetch[T any](ctx context.Context, db bob.DB, q string, limit, offset int) ([]*T, error) {
+	if limit < 1 || limit > 500 || offset < 0 {
+		return nil, errors.New("invalid page")
+	}
+	rows, err := db.DB.QueryContext(ctx, q, limit, offset)
+	if err != nil {
+		return nil, errors.New("query failed")
+	}
+	defer rows.Close()
+	out := make([]*T, 0, limit)
+	for rows.Next() {
+		var b []byte
+		v := new(T)
+		if rows.Scan(&b) != nil || json.Unmarshal(b, v) != nil {
+			return nil, errors.New("invalid result")
+		}
+		out = append(out, v)
+	}
+	if rows.Err() != nil {
+		return nil, errors.New("query failed")
+	}
+	return out, nil
+}
+func New(ctx context.Context, db bob.DB, issuer, audience, owner string) (http.Handler, error) {
+	if !strings.HasPrefix(issuer, "https://") || audience == "" || owner == "" {
+		return nil, errors.New("missing owner authentication")
+	}
+	p, err := oidc.NewProvider(ctx, issuer)
+	if err != nil {
+		return nil, err
+	}
+	verifier := p.Verifier(&oidc.Config{ClientID: audience})
+	srv := handler.New(NewExecutableSchema(Config{Resolvers: &Resolver{DB: db}}))
+	srv.AddTransport(transport.POST{})
+	srv.Use(extension.FixedComplexityLimit(150))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if !ok || token == "" {
+			w.WriteHeader(401)
+			return
+		}
+		id, err := verifier.Verify(ctx, token)
+		if err != nil {
+			w.WriteHeader(401)
+			return
+		}
+		if id.Subject != owner {
+			w.WriteHeader(403)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		srv.ServeHTTP(w, r.WithContext(ctx))
+	}), nil
+}
