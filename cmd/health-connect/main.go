@@ -54,7 +54,9 @@ func execute(ctx context.Context) error {
 			fmt.Println(v.StreamID, v.WindowKey, v.Status)
 		}
 		return nil
-	case "run", "sync":
+	case "sync":
+		return enqueueResync(ctx, db, os.Args[2:])
+	case "run":
 	default:
 		return errors.New("command")
 	}
@@ -101,7 +103,7 @@ func execute(ctx context.Context) error {
 		mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
 		mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 			v, err := goose.GetDBVersionContext(r.Context(), db.DB)
-			if err != nil || v != 5 {
+			if err != nil || v != 6 {
 				w.WriteHeader(503)
 			}
 		})
@@ -160,11 +162,12 @@ func execute(ctx context.Context) error {
 			failed = true
 			log.Print("history scheduling failed")
 		}
-		if os.Args[1] == "sync" {
-			if failed {
-				return errors.New("sync")
-			}
-			return nil
+		if err := runResync(ctx, db, r, id, owner); err != nil {
+			failed = true
+			log.Print("manual sync scheduling failed")
+		}
+		if failed {
+			log.Print("sync cycle finished with failures")
 		}
 		select {
 		case <-ctx.Done():
