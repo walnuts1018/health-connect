@@ -1006,6 +1006,11 @@ type ComplexityRoot struct {
 		Vo2MaxMeasurements                                     func(childComplexity int, limit int, offset int) int
 		WeightMeasurements                                     func(childComplexity int, limit int, offset int) int
 		WeightMeasurementsAggregates                           func(childComplexity int, limit int, offset int) int
+		WorkoutActivities                                      func(childComplexity int, limit int, offset int) int
+		WorkoutExports                                         func(childComplexity int, limit int, offset int) int
+		WorkoutLaps                                            func(childComplexity int, limit int, offset int) int
+		WorkoutRoutePoints                                     func(childComplexity int, limit int, offset int) int
+		WorkoutTracks                                          func(childComplexity int, limit int, offset int) int
 		Workouts                                               func(childComplexity int, limit int, offset int) int
 		WorkoutsExerciseEvents                                 func(childComplexity int, limit int, offset int) int
 		WorkoutsSplitSummaries                                 func(childComplexity int, limit int, offset int) int
@@ -1346,6 +1351,64 @@ type ComplexityRoot struct {
 		WeightGramsAvg func(childComplexity int) int
 	}
 
+	WorkoutActivities struct {
+		ActivityID  func(childComplexity int) int
+		Notes       func(childComplexity int) int
+		Ord0        func(childComplexity int) int
+		PartialData func(childComplexity int) int
+		RecordID    func(childComplexity int) int
+		Sport       func(childComplexity int) int
+	}
+
+	WorkoutExports struct {
+		FetchedAt     func(childComplexity int) int
+		MimeType      func(childComplexity int) int
+		ParserVersion func(childComplexity int) int
+		PartialData   func(childComplexity int) int
+		RecordID      func(childComplexity int) int
+	}
+
+	WorkoutLaps struct {
+		Calories       func(childComplexity int) int
+		DistanceMeters func(childComplexity int) int
+		Intensity      func(childComplexity int) int
+		Ord0           func(childComplexity int) int
+		Ord1           func(childComplexity int) int
+		PartialData    func(childComplexity int) int
+		RecordID       func(childComplexity int) int
+		StartAt        func(childComplexity int) int
+		TotalSeconds   func(childComplexity int) int
+		TriggerMethod  func(childComplexity int) int
+	}
+
+	WorkoutRoutePoints struct {
+		AltitudeMeters   func(childComplexity int) int
+		Cadence          func(childComplexity int) int
+		DistanceMeters   func(childComplexity int) int
+		HeartRateBpm     func(childComplexity int) int
+		Latitude         func(childComplexity int) int
+		Longitude        func(childComplexity int) int
+		ObservedAt       func(childComplexity int) int
+		Ord0             func(childComplexity int) int
+		Ord1             func(childComplexity int) int
+		Ord2             func(childComplexity int) int
+		Ord3             func(childComplexity int) int
+		PartialData      func(childComplexity int) int
+		RecordID         func(childComplexity int) int
+		RunCadence       func(childComplexity int) int
+		SpeedMps         func(childComplexity int) int
+		SubmicrosecondNs func(childComplexity int) int
+		Watts            func(childComplexity int) int
+	}
+
+	WorkoutTracks struct {
+		Ord0        func(childComplexity int) int
+		Ord1        func(childComplexity int) int
+		Ord2        func(childComplexity int) int
+		PartialData func(childComplexity int) int
+		RecordID    func(childComplexity int) int
+	}
+
 	Workouts struct {
 		ActiveDurationNs                                        func(childComplexity int) int
 		CreateTime                                              func(childComplexity int) int
@@ -1564,6 +1627,11 @@ type QueryResolver interface {
 	Vo2MaxMeasurements(ctx context.Context, limit int, offset int) ([]*model.Vo2MaxMeasurements, error)
 	WeightMeasurements(ctx context.Context, limit int, offset int) ([]*model.WeightMeasurements, error)
 	WeightMeasurementsAggregates(ctx context.Context, limit int, offset int) ([]*model.WeightMeasurementsAggregates, error)
+	WorkoutActivities(ctx context.Context, limit int, offset int) ([]*model.WorkoutActivities, error)
+	WorkoutExports(ctx context.Context, limit int, offset int) ([]*model.WorkoutExports, error)
+	WorkoutLaps(ctx context.Context, limit int, offset int) ([]*model.WorkoutLaps, error)
+	WorkoutRoutePoints(ctx context.Context, limit int, offset int) ([]*model.WorkoutRoutePoints, error)
+	WorkoutTracks(ctx context.Context, limit int, offset int) ([]*model.WorkoutTracks, error)
 	Workouts(ctx context.Context, limit int, offset int) ([]*model.Workouts, error)
 	WorkoutsExerciseEvents(ctx context.Context, limit int, offset int) ([]*model.WorkoutsExerciseEvents, error)
 	WorkoutsSplitSummaries(ctx context.Context, limit int, offset int) ([]*model.WorkoutsSplitSummaries, error)
@@ -6763,6 +6831,61 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.WeightMeasurementsAggregates(childComplexity, args["limit"].(int), args["offset"].(int)), true
+	case "Query.workout_activities":
+		if e.ComplexityRoot.Query.WorkoutActivities == nil {
+			break
+		}
+
+		args, err := ec.field_Query_workout_activities_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.WorkoutActivities(childComplexity, args["limit"].(int), args["offset"].(int)), true
+	case "Query.workout_exports":
+		if e.ComplexityRoot.Query.WorkoutExports == nil {
+			break
+		}
+
+		args, err := ec.field_Query_workout_exports_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.WorkoutExports(childComplexity, args["limit"].(int), args["offset"].(int)), true
+	case "Query.workout_laps":
+		if e.ComplexityRoot.Query.WorkoutLaps == nil {
+			break
+		}
+
+		args, err := ec.field_Query_workout_laps_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.WorkoutLaps(childComplexity, args["limit"].(int), args["offset"].(int)), true
+	case "Query.workout_route_points":
+		if e.ComplexityRoot.Query.WorkoutRoutePoints == nil {
+			break
+		}
+
+		args, err := ec.field_Query_workout_route_points_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.WorkoutRoutePoints(childComplexity, args["limit"].(int), args["offset"].(int)), true
+	case "Query.workout_tracks":
+		if e.ComplexityRoot.Query.WorkoutTracks == nil {
+			break
+		}
+
+		args, err := ec.field_Query_workout_tracks_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.WorkoutTracks(childComplexity, args["limit"].(int), args["offset"].(int)), true
 	case "Query.workouts":
 		if e.ComplexityRoot.Query.Workouts == nil {
 			break
@@ -8437,6 +8560,269 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WeightMeasurementsAggregates.WeightGramsAvg(childComplexity), true
+
+	case "WorkoutActivities.activity_id":
+		if e.ComplexityRoot.WorkoutActivities.ActivityID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.ActivityID(childComplexity), true
+	case "WorkoutActivities.notes":
+		if e.ComplexityRoot.WorkoutActivities.Notes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.Notes(childComplexity), true
+	case "WorkoutActivities.ord0":
+		if e.ComplexityRoot.WorkoutActivities.Ord0 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.Ord0(childComplexity), true
+	case "WorkoutActivities.partial_data":
+		if e.ComplexityRoot.WorkoutActivities.PartialData == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.PartialData(childComplexity), true
+	case "WorkoutActivities.record_id":
+		if e.ComplexityRoot.WorkoutActivities.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.RecordID(childComplexity), true
+	case "WorkoutActivities.sport":
+		if e.ComplexityRoot.WorkoutActivities.Sport == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutActivities.Sport(childComplexity), true
+
+	case "WorkoutExports.fetched_at":
+		if e.ComplexityRoot.WorkoutExports.FetchedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutExports.FetchedAt(childComplexity), true
+	case "WorkoutExports.mime_type":
+		if e.ComplexityRoot.WorkoutExports.MimeType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutExports.MimeType(childComplexity), true
+	case "WorkoutExports.parser_version":
+		if e.ComplexityRoot.WorkoutExports.ParserVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutExports.ParserVersion(childComplexity), true
+	case "WorkoutExports.partial_data":
+		if e.ComplexityRoot.WorkoutExports.PartialData == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutExports.PartialData(childComplexity), true
+	case "WorkoutExports.record_id":
+		if e.ComplexityRoot.WorkoutExports.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutExports.RecordID(childComplexity), true
+
+	case "WorkoutLaps.calories":
+		if e.ComplexityRoot.WorkoutLaps.Calories == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.Calories(childComplexity), true
+	case "WorkoutLaps.distance_meters":
+		if e.ComplexityRoot.WorkoutLaps.DistanceMeters == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.DistanceMeters(childComplexity), true
+	case "WorkoutLaps.intensity":
+		if e.ComplexityRoot.WorkoutLaps.Intensity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.Intensity(childComplexity), true
+	case "WorkoutLaps.ord0":
+		if e.ComplexityRoot.WorkoutLaps.Ord0 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.Ord0(childComplexity), true
+	case "WorkoutLaps.ord1":
+		if e.ComplexityRoot.WorkoutLaps.Ord1 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.Ord1(childComplexity), true
+	case "WorkoutLaps.partial_data":
+		if e.ComplexityRoot.WorkoutLaps.PartialData == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.PartialData(childComplexity), true
+	case "WorkoutLaps.record_id":
+		if e.ComplexityRoot.WorkoutLaps.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.RecordID(childComplexity), true
+	case "WorkoutLaps.start_at":
+		if e.ComplexityRoot.WorkoutLaps.StartAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.StartAt(childComplexity), true
+	case "WorkoutLaps.total_seconds":
+		if e.ComplexityRoot.WorkoutLaps.TotalSeconds == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.TotalSeconds(childComplexity), true
+	case "WorkoutLaps.trigger_method":
+		if e.ComplexityRoot.WorkoutLaps.TriggerMethod == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutLaps.TriggerMethod(childComplexity), true
+
+	case "WorkoutRoutePoints.altitude_meters":
+		if e.ComplexityRoot.WorkoutRoutePoints.AltitudeMeters == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.AltitudeMeters(childComplexity), true
+	case "WorkoutRoutePoints.cadence":
+		if e.ComplexityRoot.WorkoutRoutePoints.Cadence == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Cadence(childComplexity), true
+	case "WorkoutRoutePoints.distance_meters":
+		if e.ComplexityRoot.WorkoutRoutePoints.DistanceMeters == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.DistanceMeters(childComplexity), true
+	case "WorkoutRoutePoints.heart_rate_bpm":
+		if e.ComplexityRoot.WorkoutRoutePoints.HeartRateBpm == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.HeartRateBpm(childComplexity), true
+	case "WorkoutRoutePoints.latitude":
+		if e.ComplexityRoot.WorkoutRoutePoints.Latitude == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Latitude(childComplexity), true
+	case "WorkoutRoutePoints.longitude":
+		if e.ComplexityRoot.WorkoutRoutePoints.Longitude == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Longitude(childComplexity), true
+	case "WorkoutRoutePoints.observed_at":
+		if e.ComplexityRoot.WorkoutRoutePoints.ObservedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.ObservedAt(childComplexity), true
+	case "WorkoutRoutePoints.ord0":
+		if e.ComplexityRoot.WorkoutRoutePoints.Ord0 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Ord0(childComplexity), true
+	case "WorkoutRoutePoints.ord1":
+		if e.ComplexityRoot.WorkoutRoutePoints.Ord1 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Ord1(childComplexity), true
+	case "WorkoutRoutePoints.ord2":
+		if e.ComplexityRoot.WorkoutRoutePoints.Ord2 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Ord2(childComplexity), true
+	case "WorkoutRoutePoints.ord3":
+		if e.ComplexityRoot.WorkoutRoutePoints.Ord3 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Ord3(childComplexity), true
+	case "WorkoutRoutePoints.partial_data":
+		if e.ComplexityRoot.WorkoutRoutePoints.PartialData == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.PartialData(childComplexity), true
+	case "WorkoutRoutePoints.record_id":
+		if e.ComplexityRoot.WorkoutRoutePoints.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.RecordID(childComplexity), true
+	case "WorkoutRoutePoints.run_cadence":
+		if e.ComplexityRoot.WorkoutRoutePoints.RunCadence == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.RunCadence(childComplexity), true
+	case "WorkoutRoutePoints.speed_mps":
+		if e.ComplexityRoot.WorkoutRoutePoints.SpeedMps == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.SpeedMps(childComplexity), true
+	case "WorkoutRoutePoints.submicrosecond_ns":
+		if e.ComplexityRoot.WorkoutRoutePoints.SubmicrosecondNs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.SubmicrosecondNs(childComplexity), true
+	case "WorkoutRoutePoints.watts":
+		if e.ComplexityRoot.WorkoutRoutePoints.Watts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutRoutePoints.Watts(childComplexity), true
+
+	case "WorkoutTracks.ord0":
+		if e.ComplexityRoot.WorkoutTracks.Ord0 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutTracks.Ord0(childComplexity), true
+	case "WorkoutTracks.ord1":
+		if e.ComplexityRoot.WorkoutTracks.Ord1 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutTracks.Ord1(childComplexity), true
+	case "WorkoutTracks.ord2":
+		if e.ComplexityRoot.WorkoutTracks.Ord2 == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutTracks.Ord2(childComplexity), true
+	case "WorkoutTracks.partial_data":
+		if e.ComplexityRoot.WorkoutTracks.PartialData == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutTracks.PartialData(childComplexity), true
+	case "WorkoutTracks.record_id":
+		if e.ComplexityRoot.WorkoutTracks.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.WorkoutTracks.RecordID(childComplexity), true
 
 	case "Workouts.active_duration_ns":
 		if e.ComplexityRoot.Workouts.ActiveDurationNs == nil {
@@ -11658,6 +12044,122 @@ func (ec *executionContext) childFields_WeightMeasurementsAggregates(ctx context
 	return nil, fmt.Errorf("no field named %q was found under type WeightMeasurementsAggregates", field.Name)
 }
 
+func (ec *executionContext) childFields_WorkoutActivities(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "record_id":
+		return ec.fieldContext_WorkoutActivities_record_id(ctx, field)
+	case "partial_data":
+		return ec.fieldContext_WorkoutActivities_partial_data(ctx, field)
+	case "ord0":
+		return ec.fieldContext_WorkoutActivities_ord0(ctx, field)
+	case "sport":
+		return ec.fieldContext_WorkoutActivities_sport(ctx, field)
+	case "activity_id":
+		return ec.fieldContext_WorkoutActivities_activity_id(ctx, field)
+	case "notes":
+		return ec.fieldContext_WorkoutActivities_notes(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type WorkoutActivities", field.Name)
+}
+
+func (ec *executionContext) childFields_WorkoutExports(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "record_id":
+		return ec.fieldContext_WorkoutExports_record_id(ctx, field)
+	case "partial_data":
+		return ec.fieldContext_WorkoutExports_partial_data(ctx, field)
+	case "mime_type":
+		return ec.fieldContext_WorkoutExports_mime_type(ctx, field)
+	case "fetched_at":
+		return ec.fieldContext_WorkoutExports_fetched_at(ctx, field)
+	case "parser_version":
+		return ec.fieldContext_WorkoutExports_parser_version(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type WorkoutExports", field.Name)
+}
+
+func (ec *executionContext) childFields_WorkoutLaps(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "record_id":
+		return ec.fieldContext_WorkoutLaps_record_id(ctx, field)
+	case "partial_data":
+		return ec.fieldContext_WorkoutLaps_partial_data(ctx, field)
+	case "ord0":
+		return ec.fieldContext_WorkoutLaps_ord0(ctx, field)
+	case "ord1":
+		return ec.fieldContext_WorkoutLaps_ord1(ctx, field)
+	case "start_at":
+		return ec.fieldContext_WorkoutLaps_start_at(ctx, field)
+	case "total_seconds":
+		return ec.fieldContext_WorkoutLaps_total_seconds(ctx, field)
+	case "distance_meters":
+		return ec.fieldContext_WorkoutLaps_distance_meters(ctx, field)
+	case "calories":
+		return ec.fieldContext_WorkoutLaps_calories(ctx, field)
+	case "intensity":
+		return ec.fieldContext_WorkoutLaps_intensity(ctx, field)
+	case "trigger_method":
+		return ec.fieldContext_WorkoutLaps_trigger_method(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type WorkoutLaps", field.Name)
+}
+
+func (ec *executionContext) childFields_WorkoutRoutePoints(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "record_id":
+		return ec.fieldContext_WorkoutRoutePoints_record_id(ctx, field)
+	case "partial_data":
+		return ec.fieldContext_WorkoutRoutePoints_partial_data(ctx, field)
+	case "ord0":
+		return ec.fieldContext_WorkoutRoutePoints_ord0(ctx, field)
+	case "ord1":
+		return ec.fieldContext_WorkoutRoutePoints_ord1(ctx, field)
+	case "ord2":
+		return ec.fieldContext_WorkoutRoutePoints_ord2(ctx, field)
+	case "ord3":
+		return ec.fieldContext_WorkoutRoutePoints_ord3(ctx, field)
+	case "observed_at":
+		return ec.fieldContext_WorkoutRoutePoints_observed_at(ctx, field)
+	case "submicrosecond_ns":
+		return ec.fieldContext_WorkoutRoutePoints_submicrosecond_ns(ctx, field)
+	case "latitude":
+		return ec.fieldContext_WorkoutRoutePoints_latitude(ctx, field)
+	case "longitude":
+		return ec.fieldContext_WorkoutRoutePoints_longitude(ctx, field)
+	case "altitude_meters":
+		return ec.fieldContext_WorkoutRoutePoints_altitude_meters(ctx, field)
+	case "distance_meters":
+		return ec.fieldContext_WorkoutRoutePoints_distance_meters(ctx, field)
+	case "heart_rate_bpm":
+		return ec.fieldContext_WorkoutRoutePoints_heart_rate_bpm(ctx, field)
+	case "cadence":
+		return ec.fieldContext_WorkoutRoutePoints_cadence(ctx, field)
+	case "speed_mps":
+		return ec.fieldContext_WorkoutRoutePoints_speed_mps(ctx, field)
+	case "watts":
+		return ec.fieldContext_WorkoutRoutePoints_watts(ctx, field)
+	case "run_cadence":
+		return ec.fieldContext_WorkoutRoutePoints_run_cadence(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type WorkoutRoutePoints", field.Name)
+}
+
+func (ec *executionContext) childFields_WorkoutTracks(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "record_id":
+		return ec.fieldContext_WorkoutTracks_record_id(ctx, field)
+	case "partial_data":
+		return ec.fieldContext_WorkoutTracks_partial_data(ctx, field)
+	case "ord0":
+		return ec.fieldContext_WorkoutTracks_ord0(ctx, field)
+	case "ord1":
+		return ec.fieldContext_WorkoutTracks_ord1(ctx, field)
+	case "ord2":
+		return ec.fieldContext_WorkoutTracks_ord2(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type WorkoutTracks", field.Name)
+}
+
 func (ec *executionContext) childFields_Workouts(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "record_id":
@@ -13891,6 +14393,116 @@ func (ec *executionContext) field_Query_weight_measurements_aggregates_args(ctx 
 }
 
 func (ec *executionContext) field_Query_weight_measurements_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_workout_activities_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_workout_exports_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_workout_laps_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_workout_route_points_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "offset",
+		func(ctx context.Context, v any) (int, error) {
+			return ec.unmarshalNInt2int(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["offset"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_workout_tracks_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
@@ -33822,6 +34434,226 @@ func (ec *executionContext) fieldContext_Query_weight_measurements_aggregates(ct
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_workout_activities(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_workout_activities(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().WorkoutActivities(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.WorkoutActivities) graphql.Marshaler {
+			return ec.marshalNWorkoutActivities2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutActivitiesᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_workout_activities(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_WorkoutActivities(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_workout_activities_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_workout_exports(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_workout_exports(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().WorkoutExports(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.WorkoutExports) graphql.Marshaler {
+			return ec.marshalNWorkoutExports2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutExportsᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_workout_exports(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_WorkoutExports(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_workout_exports_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_workout_laps(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_workout_laps(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().WorkoutLaps(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.WorkoutLaps) graphql.Marshaler {
+			return ec.marshalNWorkoutLaps2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutLapsᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_workout_laps(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_WorkoutLaps(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_workout_laps_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_workout_route_points(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_workout_route_points(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().WorkoutRoutePoints(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.WorkoutRoutePoints) graphql.Marshaler {
+			return ec.marshalNWorkoutRoutePoints2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutRoutePointsᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_workout_route_points(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_WorkoutRoutePoints(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_workout_route_points_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_workout_tracks(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_workout_tracks(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().WorkoutTracks(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.WorkoutTracks) graphql.Marshaler {
+			return ec.marshalNWorkoutTracks2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutTracksᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_workout_tracks(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_WorkoutTracks(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_workout_tracks_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_workouts(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -40236,6 +41068,995 @@ func (ec *executionContext) _WeightMeasurementsAggregates_kind(ctx context.Conte
 }
 func (ec *executionContext) fieldContext_WeightMeasurementsAggregates_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("WeightMeasurementsAggregates", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutActivities_record_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_record_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_record_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutActivities_partial_data(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_partial_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PartialData, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_partial_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _WorkoutActivities_ord0(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_ord0(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord0, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_ord0(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutActivities_sport(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_sport(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Sport, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_sport(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutActivities_activity_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_activity_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ActivityID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_activity_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutActivities_notes(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutActivities) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutActivities_notes(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Notes, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutActivities_notes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutActivities", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutExports_record_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutExports) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutExports_record_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutExports_record_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutExports", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutExports_partial_data(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutExports) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutExports_partial_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PartialData, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutExports_partial_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutExports", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _WorkoutExports_mime_type(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutExports) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutExports_mime_type(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MimeType, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutExports_mime_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutExports", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutExports_fetched_at(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutExports) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutExports_fetched_at(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.FetchedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutExports_fetched_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutExports", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutExports_parser_version(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutExports) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutExports_parser_version(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ParserVersion, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutExports_parser_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutExports", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutLaps_record_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_record_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_record_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutLaps_partial_data(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_partial_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PartialData, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_partial_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _WorkoutLaps_ord0(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_ord0(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord0, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_ord0(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutLaps_ord1(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_ord1(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord1, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_ord1(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutLaps_start_at(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_start_at(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StartAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_start_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutLaps_total_seconds(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_total_seconds(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalSeconds, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_total_seconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutLaps_distance_meters(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_distance_meters(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DistanceMeters, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_distance_meters(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutLaps_calories(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_calories(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Calories, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_calories(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutLaps_intensity(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_intensity(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Intensity, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_intensity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutLaps_trigger_method(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutLaps) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutLaps_trigger_method(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TriggerMethod, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutLaps_trigger_method(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutLaps", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_record_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_record_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_record_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_partial_data(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_partial_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PartialData, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_partial_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_ord0(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_ord0(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord0, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_ord0(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_ord1(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_ord1(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord1, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_ord1(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_ord2(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_ord2(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord2, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_ord2(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_ord3(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_ord3(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord3, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_ord3(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_observed_at(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_observed_at(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ObservedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_observed_at(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_submicrosecond_ns(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_submicrosecond_ns(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SubmicrosecondNs, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_submicrosecond_ns(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_latitude(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_latitude(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Latitude, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_latitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_longitude(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_longitude(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Longitude, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_longitude(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_altitude_meters(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_altitude_meters(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AltitudeMeters, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_altitude_meters(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_distance_meters(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_distance_meters(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DistanceMeters, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_distance_meters(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_heart_rate_bpm(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_heart_rate_bpm(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.HeartRateBpm, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_heart_rate_bpm(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_cadence(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_cadence(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Cadence, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_cadence(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_speed_mps(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_speed_mps(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SpeedMps, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_speed_mps(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_watts(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_watts(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Watts, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_watts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutRoutePoints_run_cadence(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutRoutePoints) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutRoutePoints_run_cadence(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RunCadence, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutRoutePoints_run_cadence(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutRoutePoints", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutTracks_record_id(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutTracks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutTracks_record_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutTracks_record_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutTracks", field, false, false, "String")
+}
+
+func (ec *executionContext) _WorkoutTracks_partial_data(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutTracks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutTracks_partial_data(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PartialData, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutTracks_partial_data(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutTracks", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _WorkoutTracks_ord0(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutTracks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutTracks_ord0(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord0, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutTracks_ord0(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutTracks", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutTracks_ord1(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutTracks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutTracks_ord1(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord1, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutTracks_ord1(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutTracks", field, false, false, "Int")
+}
+
+func (ec *executionContext) _WorkoutTracks_ord2(ctx context.Context, field graphql.CollectedField, obj *model.WorkoutTracks) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_WorkoutTracks_ord2(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Ord2, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *int) graphql.Marshaler {
+			return ec.marshalOInt2ᚖint(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_WorkoutTracks_ord2(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("WorkoutTracks", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Workouts_record_id(ctx context.Context, field graphql.CollectedField, obj *model.Workouts) (ret graphql.Marshaler) {
@@ -49737,6 +51558,36 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 				func(ctx context.Context) graphql.Marshaler {
 					return ec._Query_weight_measurements_aggregates(ctx, field)
 				})
+		case "workout_activities":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workout_activities(ctx, field)
+				})
+		case "workout_exports":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workout_exports(ctx, field)
+				})
+		case "workout_laps":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workout_laps(ctx, field)
+				})
+		case "workout_route_points":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workout_route_points(ctx, field)
+				})
+		case "workout_tracks":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workout_tracks(ctx, field)
+				})
 		case "workouts":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, true,
@@ -51728,6 +53579,361 @@ func (ec *executionContext) _WeightMeasurementsAggregates(ctx context.Context, s
 			}
 		case "kind":
 			out.Values[i] = ec._WeightMeasurementsAggregates_kind(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workoutActivitiesImplementors = []string{"WorkoutActivities"}
+
+func (ec *executionContext) _WorkoutActivities(ctx context.Context, sel ast.SelectionSet, obj *model.WorkoutActivities) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workoutActivitiesImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("WorkoutActivities")
+		case "record_id":
+			out.Values[i] = ec._WorkoutActivities_record_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "partial_data":
+			out.Values[i] = ec._WorkoutActivities_partial_data(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord0":
+			out.Values[i] = ec._WorkoutActivities_ord0(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "sport":
+			out.Values[i] = ec._WorkoutActivities_sport(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "activity_id":
+			out.Values[i] = ec._WorkoutActivities_activity_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "notes":
+			out.Values[i] = ec._WorkoutActivities_notes(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workoutExportsImplementors = []string{"WorkoutExports"}
+
+func (ec *executionContext) _WorkoutExports(ctx context.Context, sel ast.SelectionSet, obj *model.WorkoutExports) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workoutExportsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("WorkoutExports")
+		case "record_id":
+			out.Values[i] = ec._WorkoutExports_record_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "partial_data":
+			out.Values[i] = ec._WorkoutExports_partial_data(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "mime_type":
+			out.Values[i] = ec._WorkoutExports_mime_type(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "fetched_at":
+			out.Values[i] = ec._WorkoutExports_fetched_at(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "parser_version":
+			out.Values[i] = ec._WorkoutExports_parser_version(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workoutLapsImplementors = []string{"WorkoutLaps"}
+
+func (ec *executionContext) _WorkoutLaps(ctx context.Context, sel ast.SelectionSet, obj *model.WorkoutLaps) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workoutLapsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("WorkoutLaps")
+		case "record_id":
+			out.Values[i] = ec._WorkoutLaps_record_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "partial_data":
+			out.Values[i] = ec._WorkoutLaps_partial_data(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord0":
+			out.Values[i] = ec._WorkoutLaps_ord0(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord1":
+			out.Values[i] = ec._WorkoutLaps_ord1(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "start_at":
+			out.Values[i] = ec._WorkoutLaps_start_at(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "total_seconds":
+			out.Values[i] = ec._WorkoutLaps_total_seconds(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "distance_meters":
+			out.Values[i] = ec._WorkoutLaps_distance_meters(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "calories":
+			out.Values[i] = ec._WorkoutLaps_calories(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "intensity":
+			out.Values[i] = ec._WorkoutLaps_intensity(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "trigger_method":
+			out.Values[i] = ec._WorkoutLaps_trigger_method(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workoutRoutePointsImplementors = []string{"WorkoutRoutePoints"}
+
+func (ec *executionContext) _WorkoutRoutePoints(ctx context.Context, sel ast.SelectionSet, obj *model.WorkoutRoutePoints) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workoutRoutePointsImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("WorkoutRoutePoints")
+		case "record_id":
+			out.Values[i] = ec._WorkoutRoutePoints_record_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "partial_data":
+			out.Values[i] = ec._WorkoutRoutePoints_partial_data(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord0":
+			out.Values[i] = ec._WorkoutRoutePoints_ord0(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord1":
+			out.Values[i] = ec._WorkoutRoutePoints_ord1(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord2":
+			out.Values[i] = ec._WorkoutRoutePoints_ord2(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord3":
+			out.Values[i] = ec._WorkoutRoutePoints_ord3(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "observed_at":
+			out.Values[i] = ec._WorkoutRoutePoints_observed_at(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "submicrosecond_ns":
+			out.Values[i] = ec._WorkoutRoutePoints_submicrosecond_ns(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "latitude":
+			out.Values[i] = ec._WorkoutRoutePoints_latitude(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "longitude":
+			out.Values[i] = ec._WorkoutRoutePoints_longitude(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "altitude_meters":
+			out.Values[i] = ec._WorkoutRoutePoints_altitude_meters(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "distance_meters":
+			out.Values[i] = ec._WorkoutRoutePoints_distance_meters(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "heart_rate_bpm":
+			out.Values[i] = ec._WorkoutRoutePoints_heart_rate_bpm(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "cadence":
+			out.Values[i] = ec._WorkoutRoutePoints_cadence(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "speed_mps":
+			out.Values[i] = ec._WorkoutRoutePoints_speed_mps(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "watts":
+			out.Values[i] = ec._WorkoutRoutePoints_watts(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "run_cadence":
+			out.Values[i] = ec._WorkoutRoutePoints_run_cadence(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var workoutTracksImplementors = []string{"WorkoutTracks"}
+
+func (ec *executionContext) _WorkoutTracks(ctx context.Context, sel ast.SelectionSet, obj *model.WorkoutTracks) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, workoutTracksImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("WorkoutTracks")
+		case "record_id":
+			out.Values[i] = ec._WorkoutTracks_record_id(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "partial_data":
+			out.Values[i] = ec._WorkoutTracks_partial_data(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord0":
+			out.Values[i] = ec._WorkoutTracks_ord0(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord1":
+			out.Values[i] = ec._WorkoutTracks_ord1(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "ord2":
+			out.Values[i] = ec._WorkoutTracks_ord2(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -54877,6 +57083,126 @@ func (ec *executionContext) marshalNWeightMeasurementsAggregates2ᚖgithubᚗcom
 		return graphql.Null
 	}
 	return ec._WeightMeasurementsAggregates(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWorkoutActivities2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutActivitiesᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.WorkoutActivities) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWorkoutActivities2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutActivities(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWorkoutActivities2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutActivities(ctx context.Context, sel ast.SelectionSet, v *model.WorkoutActivities) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "WorkoutActivities!")
+		return graphql.Null
+	}
+	return ec._WorkoutActivities(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWorkoutExports2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutExportsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.WorkoutExports) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWorkoutExports2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutExports(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWorkoutExports2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutExports(ctx context.Context, sel ast.SelectionSet, v *model.WorkoutExports) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "WorkoutExports!")
+		return graphql.Null
+	}
+	return ec._WorkoutExports(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWorkoutLaps2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutLapsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.WorkoutLaps) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWorkoutLaps2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutLaps(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWorkoutLaps2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutLaps(ctx context.Context, sel ast.SelectionSet, v *model.WorkoutLaps) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "WorkoutLaps!")
+		return graphql.Null
+	}
+	return ec._WorkoutLaps(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWorkoutRoutePoints2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutRoutePointsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.WorkoutRoutePoints) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWorkoutRoutePoints2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutRoutePoints(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWorkoutRoutePoints2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutRoutePoints(ctx context.Context, sel ast.SelectionSet, v *model.WorkoutRoutePoints) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "WorkoutRoutePoints!")
+		return graphql.Null
+	}
+	return ec._WorkoutRoutePoints(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNWorkoutTracks2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutTracksᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.WorkoutTracks) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNWorkoutTracks2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutTracks(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNWorkoutTracks2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutTracks(ctx context.Context, sel ast.SelectionSet, v *model.WorkoutTracks) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "WorkoutTracks!")
+		return graphql.Null
+	}
+	return ec._WorkoutTracks(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalNWorkouts2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐWorkoutsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.Workouts) graphql.Marshaler {

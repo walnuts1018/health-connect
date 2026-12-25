@@ -113,6 +113,14 @@ func execute(ctx context.Context) error {
 			}
 		}()
 	}
+	historyStart := env("SYNC_HISTORY_START")
+	if historyStart == "" {
+		historyStart = "2007-01-01"
+	}
+	earliest, err := time.Parse(time.DateOnly, historyStart)
+	if err != nil {
+		return errors.New("invalid history start")
+	}
 	for {
 		failed := false
 		today := time.Now().UTC().Truncate(24 * time.Hour)
@@ -127,7 +135,7 @@ func execute(ctx context.Context) error {
 				if day > 0 && (e.Shape == "C" || e.Type == "irregular-rhythm-notification") {
 					continue
 				}
-				for _, m := range []struct{ code, rep string }{{"L", "raw"}, {"R", "reconciled"}, {"A", "civil_rollup"}, {"A", "physical_rollup"}} {
+				for _, m := range representations {
 					if !strings.Contains(e.Methods, m.code) {
 						continue
 					}
@@ -143,6 +151,14 @@ func execute(ctx context.Context) error {
 					}
 				}
 			}
+		}
+		if err := syncWorkoutExports(ctx, db, r, id); err != nil {
+			failed = true
+			log.Print("workout export sync failed")
+		}
+		if err := syncHistory(ctx, db, r, id, owner, earliest, today); err != nil {
+			failed = true
+			log.Print("history scheduling failed")
 		}
 		if os.Args[1] == "sync" {
 			if failed {

@@ -84,6 +84,11 @@ type Query {
   vo2_max_measurements(limit: Int! = 100, offset: Int! = 0): [Vo2MaxMeasurements!]!
   weight_measurements(limit: Int! = 100, offset: Int! = 0): [WeightMeasurements!]!
   weight_measurements_aggregates(limit: Int! = 100, offset: Int! = 0): [WeightMeasurementsAggregates!]!
+  workout_activities(limit: Int! = 100, offset: Int! = 0): [WorkoutActivities!]!
+  workout_exports(limit: Int! = 100, offset: Int! = 0): [WorkoutExports!]!
+  workout_laps(limit: Int! = 100, offset: Int! = 0): [WorkoutLaps!]!
+  workout_route_points(limit: Int! = 100, offset: Int! = 0): [WorkoutRoutePoints!]!
+  workout_tracks(limit: Int! = 100, offset: Int! = 0): [WorkoutTracks!]!
   workouts(limit: Int! = 100, offset: Int! = 0): [Workouts!]!
   workouts_exercise_events(limit: Int! = 100, offset: Int! = 0): [WorkoutsExerciseEvents!]!
   workouts_split_summaries(limit: Int! = 100, offset: Int! = 0): [WorkoutsSplitSummaries!]!
@@ -1222,6 +1227,59 @@ type WeightMeasurementsAggregates {
   record_id: String
   weight_grams_avg: String
   kind: String
+}
+type WorkoutActivities {
+  record_id: String
+  partial_data: Boolean
+  ord0: Int
+  sport: String
+  activity_id: String
+  notes: String
+}
+type WorkoutExports {
+  record_id: String
+  partial_data: Boolean
+  mime_type: String
+  fetched_at: String
+  parser_version: Int
+}
+type WorkoutLaps {
+  record_id: String
+  partial_data: Boolean
+  ord0: Int
+  ord1: Int
+  start_at: String
+  total_seconds: String
+  distance_meters: String
+  calories: Int
+  intensity: String
+  trigger_method: String
+}
+type WorkoutRoutePoints {
+  record_id: String
+  partial_data: Boolean
+  ord0: Int
+  ord1: Int
+  ord2: Int
+  ord3: Int
+  observed_at: String
+  submicrosecond_ns: Int
+  latitude: String
+  longitude: String
+  altitude_meters: String
+  distance_meters: String
+  heart_rate_bpm: Int
+  cadence: Int
+  speed_mps: String
+  watts: String
+  run_cadence: Int
+}
+type WorkoutTracks {
+  record_id: String
+  partial_data: Boolean
+  ord0: Int
+  ord1: Int
+  ord2: Int
 }
 type Workouts {
   record_id: String

@@ -1224,6 +1224,64 @@ type WeightMeasurementsAggregates struct {
 	Kind           *string `json:"kind,omitempty"`
 }
 
+type WorkoutActivities struct {
+	RecordID    *string `json:"record_id,omitempty"`
+	PartialData *bool   `json:"partial_data,omitempty"`
+	Ord0        *int    `json:"ord0,omitempty"`
+	Sport       *string `json:"sport,omitempty"`
+	ActivityID  *string `json:"activity_id,omitempty"`
+	Notes       *string `json:"notes,omitempty"`
+}
+
+type WorkoutExports struct {
+	RecordID      *string `json:"record_id,omitempty"`
+	PartialData   *bool   `json:"partial_data,omitempty"`
+	MimeType      *string `json:"mime_type,omitempty"`
+	FetchedAt     *string `json:"fetched_at,omitempty"`
+	ParserVersion *int    `json:"parser_version,omitempty"`
+}
+
+type WorkoutLaps struct {
+	RecordID       *string `json:"record_id,omitempty"`
+	PartialData    *bool   `json:"partial_data,omitempty"`
+	Ord0           *int    `json:"ord0,omitempty"`
+	Ord1           *int    `json:"ord1,omitempty"`
+	StartAt        *string `json:"start_at,omitempty"`
+	TotalSeconds   *string `json:"total_seconds,omitempty"`
+	DistanceMeters *string `json:"distance_meters,omitempty"`
+	Calories       *int    `json:"calories,omitempty"`
+	Intensity      *string `json:"intensity,omitempty"`
+	TriggerMethod  *string `json:"trigger_method,omitempty"`
+}
+
+type WorkoutRoutePoints struct {
+	RecordID         *string `json:"record_id,omitempty"`
+	PartialData      *bool   `json:"partial_data,omitempty"`
+	Ord0             *int    `json:"ord0,omitempty"`
+	Ord1             *int    `json:"ord1,omitempty"`
+	Ord2             *int    `json:"ord2,omitempty"`
+	Ord3             *int    `json:"ord3,omitempty"`
+	ObservedAt       *string `json:"observed_at,omitempty"`
+	SubmicrosecondNs *int    `json:"submicrosecond_ns,omitempty"`
+	Latitude         *string `json:"latitude,omitempty"`
+	Longitude        *string `json:"longitude,omitempty"`
+	AltitudeMeters   *string `json:"altitude_meters,omitempty"`
+	DistanceMeters   *string `json:"distance_meters,omitempty"`
+	HeartRateBpm     *int    `json:"heart_rate_bpm,omitempty"`
+	Cadence          *int    `json:"cadence,omitempty"`
+	SpeedMps         *string `json:"speed_mps,omitempty"`
+	Watts            *string `json:"watts,omitempty"`
+	RunCadence       *int    `json:"run_cadence,omitempty"`
+}
+
+type WorkoutTracks struct {
+	RecordID    *string `json:"record_id,omitempty"`
+	PartialData *bool   `json:"partial_data,omitempty"`
+	Ord0        *int    `json:"ord0,omitempty"`
+	Ord1        *int    `json:"ord1,omitempty"`
+	Ord2        *int    `json:"ord2,omitempty"`
+}
+
 type Workouts struct {
 	RecordID                                                *string `json:"record_id,omitempty"`
 	ActiveDurationNs                                        *string `json:"active_duration_ns,omitempty"`
