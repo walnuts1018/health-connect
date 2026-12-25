@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/scan"
 	"golang.org/x/oauth2"
 )
 
@@ -96,10 +97,9 @@ func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
 
 func (g *Google) save(ctx context.Context, subject, refresh, scopes string) error {
 	return g.db.RunInTx(ctx, nil, func(ctx context.Context, tx bob.Transaction) error {
-		var account int64
-		err := tx.QueryRowContext(ctx, `INSERT INTO health.provider_accounts(provider,external_subject) VALUES('google_health',$1)
+		account, err := scan.One(ctx, tx, scan.SingleColumnMapper[int64], `INSERT INTO health.provider_accounts(provider,external_subject) VALUES('google_health',$1)
   ON CONFLICT(provider) DO UPDATE SET provider=excluded.provider
-  WHERE health.provider_accounts.external_subject=excluded.external_subject RETURNING id`, subject).Scan(&account)
+  WHERE health.provider_accounts.external_subject=excluded.external_subject RETURNING id`, subject)
 		if err != nil {
 			return err
 		}
