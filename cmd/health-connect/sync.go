@@ -5,23 +5,23 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
-	"github.com/jackc/pgx/v5"
+	"github.com/stephenafamo/bob"
 	"github.com/walnuts1018/health-connect/internal/provider/google"
 	"strings"
 	"time"
 )
 
-func snapshot(ctx context.Context, c *pgx.Conn, r google.Reader, e google.Entry, rep string, start time.Time, account int64, subject string) (err error) {
+func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, rep string, start time.Time, account int64, subject string) (err error) {
 	var sid int64
 	window := start.Format(time.DateOnly)
 	if e.Shape == "C" || e.Type == "irregular-rhythm-notification" {
 		window = "all"
 	}
-	err = c.QueryRow(ctx, "INSERT INTO ops.streams(provider_account_id,provider_type,representation) VALUES($1,$2,$3) ON CONFLICT(provider_account_id,provider_type,representation,source_family,resolution) DO UPDATE SET provider_type=excluded.provider_type RETURNING id", account, e.Type, rep).Scan(&sid)
+	err = c.QueryRowContext(ctx, "INSERT INTO ops.streams(provider_account_id,provider_type,representation) VALUES($1,$2,$3) ON CONFLICT(provider_account_id,provider_type,representation,source_family,resolution) DO UPDATE SET provider_type=excluded.provider_type RETURNING id", account, e.Type, rep).Scan(&sid)
 	if err != nil {
 		return
 	}
-	_, err = c.Exec(ctx, "INSERT INTO ops.coverage(stream_id,window_key,status) VALUES($1,$2,'running') ON CONFLICT(stream_id,window_key) DO UPDATE SET attempted=now(),status='running'", sid, window)
+	_, err = c.ExecContext(ctx, "INSERT INTO ops.coverage(stream_id,window_key,status) VALUES($1,$2,'running') ON CONFLICT(stream_id,window_key) DO UPDATE SET attempted=now(),status='running'", sid, window)
 	if err != nil {
 		return
 	}
@@ -32,7 +32,7 @@ func snapshot(ctx context.Context, c *pgx.Conn, r google.Reader, e google.Entry,
 	defer func() {
 		tx.Rollback(ctx)
 		if err != nil {
-			c.Exec(ctx, "UPDATE ops.coverage SET status='failed' WHERE stream_id=$1 AND window_key=$2", sid, window)
+			c.ExecContext(ctx, "UPDATE ops.coverage SET status='failed' WHERE stream_id=$1 AND window_key=$2", sid, window)
 		}
 	}()
 	seen := map[[32]byte]int{}
@@ -107,11 +107,11 @@ func snapshot(ctx context.Context, c *pgx.Conn, r google.Reader, e google.Entry,
 		seen[key]++
 		count++
 		var id int64
-		err = tx.QueryRow(ctx, `INSERT INTO ingest.records(stream_id,external_id,record_key,payload_hash,occurrence,api_version,payload,window_key) VALUES($1,nullif($2,''),$3,$4,$5,$6,$7,$8) ON CONFLICT(stream_id,record_key,occurrence) DO UPDATE SET payload=excluded.payload,payload_hash=excluded.payload_hash,last_seen_at=now(),absent_since=null,window_key=excluded.window_key RETURNING id`, sid, name, key[:], hash[:], n, e.Version, raw, window).Scan(&id)
+		err = tx.QueryRowContext(ctx, `INSERT INTO ingest.records(stream_id,external_id,record_key,payload_hash,occurrence,api_version,payload,window_key) VALUES($1,nullif($2,''),$3,$4,$5,$6,$7,$8) ON CONFLICT(stream_id,record_key,occurrence) DO UPDATE SET payload=excluded.payload,payload_hash=excluded.payload_hash,last_seen_at=now(),absent_since=null,window_key=excluded.window_key RETURNING id`, sid, name, key[:], hash[:], n, e.Version, raw, window).Scan(&id)
 		if err != nil {
 			return err
 		}
-		if _, err = tx.Exec(ctx, "DELETE FROM health.records WHERE id=$1", id); err != nil {
+		if _, err = tx.ExecContext(ctx, "DELETE FROM health.records WHERE id=$1", id); err != nil {
 			return err
 		}
 		ns := func(v *time.Time) any {
@@ -121,12 +121,12 @@ func snapshot(ctx context.Context, c *pgx.Conn, r google.Reader, e google.Entry,
 			return v.Nanosecond() % 1000
 		}
 		cs, ce := t.CivilStartTime.Value(), t.CivilEndTime.Value()
-		_, err = tx.Exec(ctx, `INSERT INTO health.records(id,kind,temporal_kind,start_at,end_at,civil_start_at,civil_end_at,observed_date,start_submicrosecond_ns,end_submicrosecond_ns,civil_start_submicrosecond_ns,civil_end_submicrosecond_ns) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, id, table, shape, t.StartTime, t.EndTime, cs, ce, (google.Civil{Date: p.Date}).Value(), ns(t.StartTime), ns(t.EndTime), ns(cs), ns(ce))
+		_, err = tx.ExecContext(ctx, `INSERT INTO health.records(id,kind,temporal_kind,start_at,end_at,civil_start_at,civil_end_at,observed_date,start_submicrosecond_ns,end_submicrosecond_ns,civil_start_submicrosecond_ns,civil_end_submicrosecond_ns) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`, id, table, shape, t.StartTime, t.EndTime, cs, ce, (google.Civil{Date: p.Date}).Value(), ns(t.StartTime), ns(t.EndTime), ns(cs), ns(ce))
 		if err != nil {
 			return err
 		}
 		for _, q := range queries {
-			if _, err = tx.Exec(ctx, q, id, value); err != nil {
+			if _, err = tx.ExecContext(ctx, q, id, value); err != nil {
 				return err
 			}
 		}
@@ -135,15 +135,15 @@ func snapshot(ctx context.Context, c *pgx.Conn, r google.Reader, e google.Entry,
 	if err != nil {
 		return
 	}
-	_, err = tx.Exec(ctx, "UPDATE ingest.records SET absent_since=coalesce(absent_since,now()) WHERE stream_id=$1 AND window_key=$2 AND last_seen_at<now()", sid, window)
+	_, err = tx.ExecContext(ctx, "UPDATE ingest.records SET absent_since=coalesce(absent_since,now()) WHERE stream_id=$1 AND window_key=$2 AND last_seen_at<now()", sid, window)
 	if err != nil {
 		return
 	}
-	_, err = tx.Exec(ctx, "DELETE FROM ingest.records WHERE stream_id=$1 AND window_key=$2 AND absent_since<=now()-interval '24 hours'", sid, window)
+	_, err = tx.ExecContext(ctx, "DELETE FROM ingest.records WHERE stream_id=$1 AND window_key=$2 AND absent_since<=now()-interval '24 hours'", sid, window)
 	if err != nil {
 		return
 	}
-	_, err = tx.Exec(ctx, "UPDATE ops.coverage SET succeeded=now(),status='succeeded',records=$3 WHERE stream_id=$1 AND window_key=$2", sid, window, count)
+	_, err = tx.ExecContext(ctx, "UPDATE ops.coverage SET succeeded=now(),status='succeeded',records=$3 WHERE stream_id=$1 AND window_key=$2", sid, window, count)
 	if err != nil {
 		return
 	}

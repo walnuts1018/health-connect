@@ -1,0 +1,14 @@
+psql:
+  schemas: [health, ingest, ops, analytics]
+  driver: github.com/jackc/pgx/v5
+plugins:
+  models:
+    destination: internal/store/models
+  factory:
+    disabled: true
+  dbinfo:
+    destination: internal/store/dbinfo
+  dberrors:
+    destination: internal/store/dberrors
+  enums:
+    destination: internal/store/enums
