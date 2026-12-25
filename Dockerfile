@@ -3,6 +3,7 @@ FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS dependencies
 WORKDIR /src
 RUN --mount=type=bind,source=go.mod,target=/src/go.mod \
     --mount=type=bind,source=go.sum,target=/src/go.sum \
+    --mount=type=secret,id=ca_bundle,target=/etc/ssl/certs/ca-certificates.crt \
     go mod download
 
 FROM dependencies AS build
