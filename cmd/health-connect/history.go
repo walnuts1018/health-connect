@@ -11,7 +11,7 @@ import (
 )
 
 var representations = []struct{ code, rep string }{
-	{"L", "raw"}, {"R", "reconciled"}, {"A", "civil_rollup"}, {"A", "physical_rollup"},
+	{"L", "raw"}, {"R", "reconciled"}, {"C", "civil_rollup"}, {"A", "civil_rollup"}, {"A", "physical_rollup"},
 }
 
 func syncHistory(ctx context.Context, db bob.DB, reader google.Reader, account int64, subject string, earliest, today time.Time) error {

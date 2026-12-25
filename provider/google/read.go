@@ -71,7 +71,11 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 	filter := ""
 	aggregate := rep == "civil_rollup" || rep == "physical_rollup"
 	if !aggregate && suffix != "" && e.Type != "irregular-rhythm-notification" {
-		filter = fmt.Sprintf("%[1]s.%[2]s >= \"%[3]s\" AND %[1]s.%[2]s < \"%[4]s\"", field, suffix, start.Format(layout), end.Format(layout))
+		path := field + "." + suffix
+		filter = fmt.Sprintf("%s >= %q", path, start.Format(layout))
+		if e.Type != "electrocardiogram" {
+			filter += fmt.Sprintf(" AND %s < %q", path, end.Format(layout))
+		}
 	}
 	seen := map[string]bool{}
 	token := ""
@@ -85,14 +89,14 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 			NextPageToken                               string
 		}
 		if rep == "resource" && e.Type != "pairedDevices" {
-			if err != nil || len(data) >= 32<<20 || !json.Valid(data) {
+			if len(data) >= 32<<20 || !json.Valid(data) {
 				return &SchemaError{Payload: data}
 			}
 			return visit(data)
 		}
 		decoder := json.NewDecoder(strings.NewReader(string(data)))
 		decoder.DisallowUnknownFields()
-		if err != nil || len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (!aggregate && p.RollupDataPoints != nil) || (aggregate && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
+		if len(data) >= 32<<20 || !json.Valid(data) || decoder.Decode(&p) != nil || (!aggregate && p.RollupDataPoints != nil) || (aggregate && p.DataPoints != nil) || !strings.HasPrefix(strings.TrimSpace(string(data)), "{") {
 			return &SchemaError{Payload: data}
 		}
 		if rep == "resource" {
@@ -104,6 +108,16 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 			return &SchemaError{Payload: data}
 		}
 		for _, raw := range append(p.DataPoints, p.RollupDataPoints...) {
+			if e.Type == "electrocardiogram" {
+				var ecg struct{ Electrocardiogram struct{ Interval Times } }
+				if json.Unmarshal(raw, &ecg) != nil || ecg.Electrocardiogram.Interval.StartTime == nil {
+					return &SchemaError{Payload: raw}
+				}
+				observed := *ecg.Electrocardiogram.Interval.StartTime
+				if observed.Before(start) || !observed.Before(end) {
+					continue
+				}
+			}
 			if err = visit(raw); err != nil {
 				return err
 			}

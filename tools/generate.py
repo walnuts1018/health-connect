@@ -71,7 +71,14 @@ for version in ['v4','v4beta']:
         catalog.append([k,field,shape,ops,version,table,agg])
     if version=='v4':
         for f in ['Profile','Identity','Settings','PairedDevice','IrnProfile','DataSource']:add('google_'+snake(f),f,{'$ref':f})
-        for f in ['heartRateVariabilityPersonalRange','restingHeartRatePersonalRange']:add(snake(f)+'s',f,s['DailyRollupDataPoint']['properties'][f])
+        personal_ranges=[
+            ('heart-rate-variability-personal-range','heartRateVariabilityPersonalRange','heart_rate_variability_personal_ranges'),
+            ('resting-heart-rate-personal-range','restingHeartRatePersonalRange','resting_heart_rate_personal_ranges'),
+        ]
+        for identifier,field,table in personal_ranges:
+            add(table,field,s['DailyRollupDataPoint']['properties'][field])
+            catalog.append([identifier,field,'D','C','v4','',table])
+
 go.append('var Catalog=[]Entry{'+','.join('{'+','.join(map(json.dumps,row))+'}' for row in catalog)+'}')
 go.append('func Projection(table string,raw json.RawMessage)([]string,error){var target any;var queries []string; switch table {'+';'.join(cases)+';default:return nil,errors.New("unknown kind")};d:=json.NewDecoder(bytes.NewReader(raw));d.DisallowUnknownFields();return queries,d.Decode(target)}')
 Path('provider/google/schema.go').write_text('\n'.join(go))
