@@ -215,6 +215,35 @@ func insertGoogleWeightMeasurements(ctx context.Context, tx bob.Executor, record
 	if err := decodeStrict(raw, &v); err != nil {
 		return err
 	}
+	f0, err := parseTimeNS(v.SampleTime.PhysicalTime)
+	if err != nil {
+		return err
+	}
+	f1, err := parseTime(v.SampleTime.PhysicalTime)
+	if err != nil {
+		return err
+	}
+	f2, err := parseDurationNS(v.SampleTime.UtcOffset)
+	if err != nil {
+		return err
+	}
+	if _, err := models.HealthWeightMeasurements.Insert(&models.HealthWeightMeasurementSetter{
+		RecordID:                       omit.From(recordID),
+		Notes:                          omitnull.FromPtr(v.Notes),
+		SampleTimeCivilTimeDateDay:     omitnull.FromPtr(v.SampleTime.CivilTime.Date.Day),
+		SampleTimeCivilTimeDateMonth:   omitnull.FromPtr(v.SampleTime.CivilTime.Date.Month),
+		SampleTimeCivilTimeDateYear:    omitnull.FromPtr(v.SampleTime.CivilTime.Date.Year),
+		SampleTimeCivilTimeTimeHours:   omitnull.FromPtr(v.SampleTime.CivilTime.Time.Hours),
+		SampleTimeCivilTimeTimeMinutes: omitnull.FromPtr(v.SampleTime.CivilTime.Time.Minutes),
+		SampleTimeCivilTimeTimeNanos:   omitnull.FromPtr(v.SampleTime.CivilTime.Time.Nanos),
+		SampleTimeCivilTimeTimeSeconds: omitnull.FromPtr(v.SampleTime.CivilTime.Time.Seconds),
+		SampleTimePhysicalTimeNS:       f0,
+		SampleTimePhysicalTime:         f1,
+		SampleTimeUtcOffsetNS:          f2,
+		Kilograms:                      div1000Decimal(v.WeightGrams),
+	}).One(ctx, tx); err != nil {
+		return err
+	}
 	return nil
 }
 
