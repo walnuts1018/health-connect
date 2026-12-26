@@ -24,6 +24,7 @@ import (
 const (
 	oidcStateCookieName   = "__Host-health-connect-oidc"
 	sessionCookieName     = "__Host-health-connect-session"
+	zitadelRolesScope     = "urn:zitadel:iam:org:projects:roles"
 	zitadelRolesClaimName = "urn:zitadel:iam:org:project:roles"
 	defaultOwnerRole      = "health-connect-owner"
 	sessionTTL            = time.Hour
@@ -95,7 +96,7 @@ func NewZitadel(ctx context.Context) (*Zitadel, error) {
 			ClientSecret: clientSecret,
 			RedirectURL:  redirectURL,
 			Endpoint:     provider.Endpoint(),
-			Scopes:       []string{oidc.ScopeOpenID, "profile", zitadelRolesClaimName},
+			Scopes:       []string{oidc.ScopeOpenID, "profile", zitadelRolesScope},
 		},
 		verifier:  verifier,
 		cipher:    aead,
@@ -115,13 +116,26 @@ func (z *Zitadel) verifyClaims(ctx context.Context, rawToken string) (string, ma
 	if !audOK {
 		return "", nil, errors.New("unexpected audience")
 	}
-	var claims struct {
-		Roles map[string]any `json:"urn:zitadel:iam:org:project:roles"`
-	}
-	if err := idToken.Claims(&claims); err != nil {
+	var rawClaims map[string]json.RawMessage
+	if err := idToken.Claims(&rawClaims); err != nil {
 		return idToken.Subject, nil, nil
 	}
-	return idToken.Subject, claims.Roles, nil
+	roles := map[string]any{}
+	keys := []string{zitadelRolesClaimName}
+	if z.projectID != "" {
+		keys = append(keys, "urn:zitadel:iam:org:project:"+z.projectID+":roles")
+	}
+	for _, key := range keys {
+		if raw, ok := rawClaims[key]; ok {
+			var parsed map[string]any
+			if json.Unmarshal(raw, &parsed) == nil {
+				for role := range parsed {
+					roles[role] = parsed[role]
+				}
+			}
+		}
+	}
+	return idToken.Subject, roles, nil
 }
 
 func (z *Zitadel) verifyToken(ctx context.Context, rawToken string) (string, bool, error) {
