@@ -59,6 +59,17 @@ func requireOwner(next http.Handler, owner string, verifier *oidc.IDTokenVerifie
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
+		var claims struct {
+			Roles map[string]any `json:"urn:zitadel:iam:org:project:roles"`
+		}
+		if err := id.Claims(&claims); err != nil {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		if _, ok := claims.Roles["health-connect-owner"]; !ok {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

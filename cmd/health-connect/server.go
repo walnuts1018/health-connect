@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
 	"github.com/stephenafamo/bob"
@@ -18,9 +17,8 @@ import (
 const schemaVersion = 8
 
 func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
-	env := os.Getenv
 	mux := http.NewServeMux()
-	owner, err := graph.NewOwner(ctx, env("OIDC_ISSUER"), env("OIDC_AUDIENCE"), env("EXPECTED_OWNER_SUBJECT"))
+	zitadel, err := oauth.NewZitadel(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -28,9 +26,13 @@ func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle("POST /graphql", owner(graph.Handler(db)))
-	mux.Handle("POST /oauth/google/start", owner(http.HandlerFunc(googleOAuth.Start)))
-	mux.Handle("GET /oauth/google/status", owner(http.HandlerFunc(googleOAuth.Status)))
+	mux.Handle("GET /{$}", zitadel.RequireBrowserOwner(http.HandlerFunc(googleOAuth.Index)))
+	mux.HandleFunc("GET /oauth2/login", zitadel.Login)
+	mux.HandleFunc("GET /oauth2/callback", zitadel.Callback)
+	mux.HandleFunc("POST /oauth2/logout", zitadel.Logout)
+	mux.Handle("POST /graphql", zitadel.RequireOwner(graph.Handler(db)))
+	mux.Handle("POST /oauth/google/start", zitadel.RequireOwner(http.HandlerFunc(googleOAuth.Start)))
+	mux.Handle("GET /oauth/google/status", zitadel.RequireOwner(http.HandlerFunc(googleOAuth.Status)))
 	mux.HandleFunc("GET /oauth/google/callback", googleOAuth.Callback)
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {

@@ -7,8 +7,10 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"html/template"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/aarondl/opt/omit"
@@ -47,8 +49,13 @@ func (g *Google) Start(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: browser, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600})
 	w.Header().Set("Cache-Control", "no-store")
+	authURL := g.config.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.ApprovalForce, oauth2.S256ChallengeOption(verifier))
+	if strings.Contains(r.Header.Get("Accept"), "text/html") {
+		http.Redirect(w, r, authURL, http.StatusSeeOther)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]string{"authorizationUrl": g.config.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.ApprovalForce, oauth2.S256ChallengeOption(verifier))})
+	_ = json.NewEncoder(w).Encode(map[string]string{"authorizationUrl": authURL})
 }
 
 func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
@@ -111,8 +118,7 @@ func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not store Google Health authorization", http.StatusServiceUnavailable)
 		return
 	}
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = w.Write([]byte("Google Health の連携が完了しました。この画面を閉じてください。\n"))
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func (g *Google) save(ctx context.Context, subject, refresh, scopes string) error {
@@ -151,25 +157,61 @@ func (g *Google) save(ctx context.Context, subject, refresh, scopes string) erro
 	})
 }
 
-func (g *Google) Status(w http.ResponseWriter, r *http.Request) {
-	var status string
+func (g *Google) readStatus(ctx context.Context) (string, error) {
 	account, err := models.HealthProviderAccounts.Query(
 		sm.Where(models.HealthProviderAccounts.Columns.Provider.EQ(psql.S("google_health"))),
-	).One(r.Context(), g.db)
+	).One(ctx, g.db)
 	if err == nil {
-		credential, credentialErr := models.FindOpsGoogleCredential(r.Context(), g.db, account.ID)
-		err = credentialErr
-		if err == nil {
-			status = credential.Status
+		credential, credentialErr := models.FindOpsGoogleCredential(ctx, g.db, account.ID)
+		if credentialErr == nil {
+			return credential.Status, nil
 		}
+		err = credentialErr
 	}
 	if errors.Is(err, sql.ErrNoRows) {
-		status = "awaiting_consent"
-	} else if err != nil {
+		return "awaiting_consent", nil
+	}
+	return "", err
+}
+
+func (g *Google) Status(w http.ResponseWriter, r *http.Request) {
+	status, err := g.readStatus(r.Context())
+	if err != nil {
 		http.Error(w, "Could not read Google Health authorization status", http.StatusServiceUnavailable)
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]string{"status": status})
+}
+
+var indexPage = template.Must(template.New("index").Parse(`<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Connect</title>
+</head>
+<body>
+<h1>Health Connect</h1>
+<p>Google Health連携状態: <code>{{.Status}}</code></p>
+<form method="POST" action="/oauth/google/start">
+<button type="submit">Google Healthを連携 / 再認可</button>
+</form>
+<form method="POST" action="/oauth2/logout">
+<button type="submit">ログアウト</button>
+</form>
+</body>
+</html>
+`))
+
+func (g *Google) Index(w http.ResponseWriter, r *http.Request) {
+	status, err := g.readStatus(r.Context())
+	if err != nil {
+		http.Error(w, "Could not read Google Health authorization status", http.StatusServiceUnavailable)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = indexPage.Execute(w, struct{ Status string }{Status: status})
 }

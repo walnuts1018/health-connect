@@ -29,10 +29,23 @@ func TestOwner(t *testing.T) {
 	h := secured(bob.DB{}, "owner", v)
 	for _, tc := range []struct {
 		iss, aud, sub string
+		roles         map[string]any
 		ttl           int
 		code          int
-	}{{issuer, "health", "owner", 60, 200}, {issuer, "health", "other", 60, 403}, {issuer, "other", "owner", 60, 401}, {"https://other.example", "health", "owner", 60, 401}, {issuer, "health", "owner", -60, 401}} {
-		b, _ := json.Marshal(map[string]any{"iss": tc.iss, "sub": tc.sub, "aud": tc.aud, "exp": time.Now().Unix() + int64(tc.ttl)})
+	}{
+		{issuer, "health", "owner", map[string]any{"health-connect-owner": map[string]any{}}, 60, 200},
+		{issuer, "health", "owner", nil, 60, 403},
+		{issuer, "health", "owner", map[string]any{"other-role": map[string]any{}}, 60, 403},
+		{issuer, "health", "other", map[string]any{"health-connect-owner": map[string]any{}}, 60, 403},
+		{issuer, "other", "owner", map[string]any{"health-connect-owner": map[string]any{}}, 60, 401},
+		{"https://other.example", "health", "owner", map[string]any{"health-connect-owner": map[string]any{}}, 60, 401},
+		{issuer, "health", "owner", map[string]any{"health-connect-owner": map[string]any{}}, -60, 401},
+	} {
+		payload := map[string]any{"iss": tc.iss, "sub": tc.sub, "aud": tc.aud, "exp": time.Now().Unix() + int64(tc.ttl)}
+		if tc.roles != nil {
+			payload["urn:zitadel:iam:org:project:roles"] = tc.roles
+		}
+		b, _ := json.Marshal(payload)
 		obj, err := signer.Sign(b)
 		if err != nil {
 			t.Fatal(err)
