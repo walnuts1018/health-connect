@@ -13,6 +13,7 @@ import (
 	"github.com/stephenafamo/bob/dialect/psql/sm"
 	"github.com/walnuts1018/health-connect/oauth"
 	"github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store/models"
 )
 
 func collect(ctx context.Context, db bob.DB) error {
@@ -66,7 +67,10 @@ func collect(ctx context.Context, db bob.DB) error {
 	}
 	for day := range 3 {
 		for _, e := range google.Catalog {
-			if day > 0 && (e.Shape == "C" || e.Type == "irregular-rhythm-notification") {
+			if e.Shape == "C" {
+				continue
+			}
+			if day > 0 && e.Type == "irregular-rhythm-notification" {
 				continue
 			}
 			for _, m := range representations {
@@ -94,9 +98,66 @@ func collect(ctx context.Context, db bob.DB) error {
 		failed = true
 		log.Print("history scheduling failed")
 	}
+	if err := syncCatalogs(ctx, db, r, id, owner, today); err != nil {
+		failed = true
+		log.Print("catalog sync failed")
+	}
 	if failed {
 		return errors.New("collection finished with failures")
 	}
 
 	return nil
+}
+
+func syncCatalogs(ctx context.Context, db bob.DB, r google.Reader, account int64, owner string, today time.Time) error {
+	failed := false
+	cutoff := time.Now().Add(-24 * time.Hour)
+	for _, e := range google.Catalog {
+		if e.Shape != "C" {
+			continue
+		}
+		for _, m := range representations {
+			if !strings.Contains(e.Methods, m.code) {
+				continue
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if catalogRecentlySynced(ctx, db, account, e.Type, m.rep, cutoff) {
+				continue
+			}
+			catalogCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+			err := snapshot(catalogCtx, db, r, e, m.rep, today, account, owner)
+			cancel()
+			if err != nil {
+				failed = true
+				log.Printf("catalog sync failed type=%s representation=%s", e.Type, m.rep)
+			}
+		}
+	}
+	if failed {
+		return errors.New("catalog sync finished with failures")
+	}
+	return nil
+}
+
+func catalogRecentlySynced(ctx context.Context, db bob.DB, account int64, providerType, rep string, cutoff time.Time) bool {
+	stream, err := models.OpsStreams.Query(
+		sm.Where(models.OpsStreams.Columns.ProviderAccountID.EQ(psql.Arg(account))),
+		sm.Where(models.OpsStreams.Columns.ProviderType.EQ(psql.Arg(providerType))),
+		sm.Where(models.OpsStreams.Columns.Representation.EQ(psql.Arg(rep))),
+	).One(ctx, db)
+	if err != nil {
+		return false
+	}
+	cov, err := models.OpsCoverages.Query(
+		sm.Where(models.OpsCoverages.Columns.StreamID.EQ(psql.Arg(stream.ID))),
+		sm.Where(models.OpsCoverages.Columns.WindowKey.EQ(psql.S("all"))),
+		sm.Where(models.OpsCoverages.Columns.Status.EQ(psql.S("succeeded"))),
+	).One(ctx, db)
+	if err != nil {
+		return false
+	}
+	succeeded, ok := cov.Succeeded.Get()
+	return ok && succeeded.After(cutoff)
 }
