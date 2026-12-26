@@ -18,11 +18,16 @@ import (
 type Resolver struct{ DB bob.DB }
 
 func (r *Resolver) Query() QueryResolver { return r }
-func fetch[T any](ctx context.Context, db bob.DB, q string, limit, offset int) ([]*T, error) {
+func fetch[T any](ctx context.Context, db bob.DB, q bob.Query, limit, offset int) ([]*T, error) {
 	if limit < 1 || limit > 500 || offset < 0 {
 		return nil, errors.New("invalid page")
 	}
-	rows, err := db.DB.QueryContext(ctx, q, limit, offset)
+	var statement strings.Builder
+	args, err := q.WriteQuery(ctx, &statement, 1)
+	if err != nil {
+		return nil, errors.New("query failed")
+	}
+	rows, err := db.DB.QueryContext(ctx, statement.String(), args...)
 	if err != nil {
 		return nil, errors.New("query failed")
 	}

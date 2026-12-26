@@ -11,8 +11,13 @@ import (
 	"os"
 	"time"
 
+	"github.com/aarondl/opt/omit"
+	"github.com/aarondl/opt/omitnull"
 	"github.com/stephenafamo/bob"
-	"github.com/stephenafamo/scan"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/im"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
+	"github.com/walnuts1018/health-connect/store/models"
 	"golang.org/x/oauth2"
 )
 
@@ -25,11 +30,15 @@ func (g *Google) Start(w http.ResponseWriter, r *http.Request) {
 	stateHash, browserHash := sha256.Sum256([]byte(state)), sha256.Sum256([]byte(browser))
 	crypt := g.cipher.Seal(nil, nil, []byte(verifier), stateHash[:])
 	err := g.db.RunInTx(ctx, nil, func(ctx context.Context, tx bob.Transaction) error {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM ops.google_oauth_state"); err != nil {
+		if _, err := models.OpsGoogleOauthStates.Delete().Exec(ctx, tx); err != nil {
 			return err
 		}
-		_, err := tx.ExecContext(ctx, `INSERT INTO ops.google_oauth_state(state_hash,browser_hash,verifier,expires_at)
-   VALUES($1,$2,$3,now()+interval '10 minutes')`, stateHash[:], browserHash[:], crypt)
+		_, err := models.OpsGoogleOauthStates.Insert(&models.OpsGoogleOauthStateSetter{
+			StateHash:   omit.From(stateHash[:]),
+			BrowserHash: omit.From(browserHash[:]),
+			Verifier:    omit.From(crypt),
+			ExpiresAt:   omit.From(time.Now().Add(10 * time.Minute)),
+		}).One(ctx, tx)
 		return err
 	})
 	if err != nil {
@@ -55,8 +64,19 @@ func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
 	}
 	stateHash, browserHash := sha256.Sum256([]byte(state)), sha256.Sum256([]byte(browser.Value))
 	var encrypted []byte
-	err = g.db.QueryRowContext(ctx, `DELETE FROM ops.google_oauth_state WHERE state_hash=$1 AND browser_hash=$2 AND expires_at>now()
- RETURNING verifier`, stateHash[:], browserHash[:]).Scan(&encrypted)
+	err = g.db.RunInTx(ctx, nil, func(ctx context.Context, tx bob.Transaction) error {
+		state, err := models.OpsGoogleOauthStates.Query(
+			sm.Where(models.OpsGoogleOauthStates.Columns.StateHash.EQ(psql.Arg(stateHash[:]))),
+			sm.Where(models.OpsGoogleOauthStates.Columns.BrowserHash.EQ(psql.Arg(browserHash[:]))),
+			sm.Where(models.OpsGoogleOauthStates.Columns.ExpiresAt.GT(psql.F("now"))),
+			sm.ForUpdate(),
+		).One(ctx, tx)
+		if err != nil {
+			return err
+		}
+		encrypted = state.Verifier
+		return state.Delete(ctx, tx)
+	})
 	if err != nil {
 		http.Error(w, "Expired or invalid Google authorization", http.StatusBadRequest)
 		return
@@ -97,23 +117,52 @@ func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
 
 func (g *Google) save(ctx context.Context, subject, refresh, scopes string) error {
 	return g.db.RunInTx(ctx, nil, func(ctx context.Context, tx bob.Transaction) error {
-		account, err := scan.One(ctx, tx, scan.SingleColumnMapper[int64], `INSERT INTO health.provider_accounts(provider,external_subject) VALUES('google_health',$1)
-  ON CONFLICT(provider) DO UPDATE SET provider=excluded.provider
-  WHERE health.provider_accounts.external_subject=excluded.external_subject RETURNING id`, subject)
+		account, err := models.HealthProviderAccounts.Insert(
+			&models.HealthProviderAccountSetter{
+				Provider:        omit.From("google_health"),
+				ExternalSubject: omit.From(subject),
+			},
+			im.OnConflict(models.HealthProviderAccounts.Columns.Provider).DoUpdate(
+				im.SetExpr(models.HealthProviderAccounts.Columns.Provider).To(im.Excluded("provider")),
+				im.Where(models.HealthProviderAccounts.Columns.ExternalSubject.EQ(im.Excluded("external_subject"))),
+			),
+		).One(ctx, tx)
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO ops.google_credentials(account_id,refresh_token,granted_scopes) VALUES($1,$2,nullif($3,''))
-   ON CONFLICT(account_id) DO UPDATE SET refresh_token=excluded.refresh_token,granted_scopes=excluded.granted_scopes,status='authorized',updated_at=now()`,
-			account, g.cipher.Seal(nil, nil, []byte(refresh), []byte(subject)), scopes)
+		var grantedScopes *string
+		if scopes != "" {
+			grantedScopes = &scopes
+		}
+		_, err = models.OpsGoogleCredentials.Insert(
+			&models.OpsGoogleCredentialSetter{
+				AccountID:     omit.From(account.ID),
+				RefreshToken:  omit.From(g.cipher.Seal(nil, nil, []byte(refresh), []byte(subject))),
+				GrantedScopes: omitnull.FromPtr(grantedScopes),
+			},
+			im.OnConflict(models.OpsGoogleCredentials.Columns.AccountID).DoUpdate(
+				im.SetExpr(models.OpsGoogleCredentials.Columns.RefreshToken).To(im.Excluded("refresh_token")),
+				im.SetExpr(models.OpsGoogleCredentials.Columns.GrantedScopes).To(im.Excluded("granted_scopes")),
+				im.SetExpr(models.OpsGoogleCredentials.Columns.Status).To(psql.S("authorized")),
+				im.SetExpr(models.OpsGoogleCredentials.Columns.UpdatedAt).To(psql.F("now")),
+			),
+		).One(ctx, tx)
 		return err
 	})
 }
 
 func (g *Google) Status(w http.ResponseWriter, r *http.Request) {
 	var status string
-	err := g.db.QueryRowContext(r.Context(), `SELECT c.status FROM ops.google_credentials c
- JOIN health.provider_accounts a ON a.id=c.account_id WHERE a.provider='google_health'`).Scan(&status)
+	account, err := models.HealthProviderAccounts.Query(
+		sm.Where(models.HealthProviderAccounts.Columns.Provider.EQ(psql.S("google_health"))),
+	).One(r.Context(), g.db)
+	if err == nil {
+		credential, credentialErr := models.FindOpsGoogleCredential(r.Context(), g.db, account.ID)
+		err = credentialErr
+		if err == nil {
+			status = credential.Status
+		}
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		status = "awaiting_consent"
 	} else if err != nil {

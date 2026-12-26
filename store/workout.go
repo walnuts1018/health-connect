@@ -7,7 +7,10 @@ import (
 	"github.com/aarondl/opt/omit"
 	"github.com/aarondl/opt/omitnull"
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
 	"github.com/stephenafamo/bob/dialect/psql/dialect"
+	"github.com/stephenafamo/bob/dialect/psql/dm"
+	"github.com/stephenafamo/bob/dialect/psql/im"
 	"github.com/walnuts1018/health-connect/domain"
 	"github.com/walnuts1018/health-connect/store/models"
 )
@@ -22,7 +25,12 @@ type WorkoutExport struct {
 
 func SaveWorkout(ctx context.Context, db bob.DB, export WorkoutExport) error {
 	return db.RunInTx(ctx, nil, func(ctx context.Context, tx bob.Transaction) error {
-		if _, err := tx.ExecContext(ctx, "DELETE FROM health.workout_exports WHERE record_id=$1 AND partial_data=$2", export.RecordID, export.Partial); err != nil {
+		if _, err := models.HealthWorkoutExports.Delete(
+			dm.Where(psql.And(
+				models.HealthWorkoutExports.Columns.RecordID.EQ(psql.Arg(export.RecordID)),
+				models.HealthWorkoutExports.Columns.PartialData.EQ(psql.Arg(export.Partial)),
+			)),
+		).Exec(ctx, tx); err != nil {
 			return err
 		}
 		digest := sha256.Sum256(export.Raw)
@@ -59,7 +67,29 @@ func SaveWorkout(ctx context.Context, db bob.DB, export WorkoutExport) error {
 				}
 			}
 		}
-		_, err := tx.ExecContext(ctx, "DELETE FROM ingest.failed_exports WHERE record_id=$1 AND partial_data=$2", export.RecordID, export.Partial)
+		_, err := models.IngestFailedExports.Delete(
+			dm.Where(psql.And(
+				models.IngestFailedExports.Columns.RecordID.EQ(psql.Arg(export.RecordID)),
+				models.IngestFailedExports.Columns.PartialData.EQ(psql.Arg(export.Partial)),
+			)),
+		).Exec(ctx, tx)
 		return err
 	})
+}
+
+func UpsertWorkoutExportFailure(ctx context.Context, db bob.DB, id int64, partial bool, raw []byte) error {
+	_, err := models.IngestFailedExports.Insert(
+		&models.IngestFailedExportSetter{
+			RecordID:    omit.From(id),
+			PartialData: omit.From(partial),
+			RawTCX:      omit.From(raw),
+		},
+		im.OnConflict(models.IngestFailedExports.Columns.RecordID, models.IngestFailedExports.Columns.PartialData).DoUpdate(
+			im.Set(
+				im.SetExpr(models.IngestFailedExports.Columns.RawTCX).To(im.Excluded("raw_tcx")),
+				im.SetExpr(models.IngestFailedExports.Columns.FailedAt).To(psql.F("now")),
+			),
+		),
+	).One(ctx, db)
+	return err
 }

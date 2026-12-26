@@ -13,8 +13,14 @@ import (
 	"os"
 	"time"
 
+	"github.com/aarondl/opt/omit"
+	"github.com/aarondl/opt/omitnull"
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
+	"github.com/stephenafamo/bob/dialect/psql/um"
 	provider "github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store/models"
 	"golang.org/x/oauth2"
 	endpoints "golang.org/x/oauth2/google"
 	"golang.org/x/time/rate"
@@ -91,8 +97,16 @@ func (g *Google) Reader(ctx context.Context) (provider.Reader, int64, string, er
 	var account int64
 	var subject, status string
 	var encrypted []byte
-	err := g.db.QueryRowContext(ctx, `SELECT c.account_id,a.external_subject,c.refresh_token,c.status
- FROM ops.google_credentials c JOIN health.provider_accounts a ON a.id=c.account_id WHERE a.provider='google_health'`).Scan(&account, &subject, &encrypted, &status)
+	providerAccount, err := models.HealthProviderAccounts.Query(
+		sm.Where(models.HealthProviderAccounts.Columns.Provider.EQ(psql.S("google_health"))),
+	).One(ctx, g.db)
+	if err == nil {
+		credential, credentialErr := models.FindOpsGoogleCredential(ctx, g.db, providerAccount.ID)
+		err = credentialErr
+		if err == nil {
+			account, subject, encrypted, status = credential.AccountID, providerAccount.ExternalSubject, credential.RefreshToken, credential.Status
+		}
+	}
 	if errors.Is(err, sql.ErrNoRows) {
 		return provider.Reader{}, 0, "", ErrNotAuthorized
 	}
@@ -135,7 +149,16 @@ func (s *persistingSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		var rejected *oauth2.RetrieveError
 		if errors.As(err, &rejected) && rejected.ErrorCode == "invalid_grant" {
-			_, writeErr := s.google.db.ExecContext(s.ctx, "UPDATE ops.google_credentials SET status='reauthorization_required',updated_at=now() WHERE account_id=$1 AND refresh_token=$2", s.account, s.encrypted)
+			_, writeErr := models.OpsGoogleCredentials.Update(
+				(&models.OpsGoogleCredentialSetter{
+					Status:    omit.From("reauthorization_required"),
+					UpdatedAt: omit.From(time.Now()),
+				}).UpdateMod(),
+				um.Where(psql.And(
+					models.OpsGoogleCredentials.Columns.AccountID.EQ(psql.Arg(s.account)),
+					models.OpsGoogleCredentials.Columns.RefreshToken.EQ(psql.Arg(s.encrypted)),
+				)),
+			).All(s.ctx, s.google.db)
 			if writeErr != nil {
 				return nil, writeErr
 			}
@@ -155,15 +178,25 @@ func (s *persistingSource) Token() (*oauth2.Token, error) {
 	if refresh != s.refresh {
 		updated = s.google.cipher.Seal(nil, nil, []byte(refresh), []byte(s.subject))
 	}
-	result, err := s.google.db.ExecContext(s.ctx, "UPDATE ops.google_credentials SET refresh_token=$1,granted_scopes=coalesce(nullif($4,''),granted_scopes),updated_at=now() WHERE account_id=$2 AND refresh_token=$3 AND status='authorized'", updated, s.account, s.encrypted, scopes)
+	setter := &models.OpsGoogleCredentialSetter{
+		RefreshToken: omit.From(updated),
+		UpdatedAt:    omit.From(time.Now()),
+	}
+	if scopes != "" {
+		setter.GrantedScopes = omitnull.From(scopes)
+	}
+	updatedRows, err := models.OpsGoogleCredentials.Update(
+		setter.UpdateMod(),
+		um.Where(psql.And(
+			models.OpsGoogleCredentials.Columns.AccountID.EQ(psql.Arg(s.account)),
+			models.OpsGoogleCredentials.Columns.RefreshToken.EQ(psql.Arg(s.encrypted)),
+			models.OpsGoogleCredentials.Columns.Status.EQ(psql.S("authorized")),
+		)),
+	).Exec(s.ctx, s.google.db)
 	if err != nil {
 		return nil, err
 	}
-	n, err := result.RowsAffected()
-	if err != nil {
-		return nil, err
-	}
-	if n != 1 {
+	if updatedRows != 1 {
 		return nil, ErrNotAuthorized
 	}
 	s.refresh, s.encrypted = refresh, updated

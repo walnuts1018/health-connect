@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
 	"github.com/walnuts1018/health-connect/oauth"
 	"github.com/walnuts1018/health-connect/provider/google"
 )
@@ -34,7 +36,9 @@ func collect(ctx context.Context, db bob.DB) error {
 	}
 	defer lock.Close()
 	var acquired bool
-	if err = lock.QueryRowContext(ctx, "SELECT pg_try_advisory_lock($1)", databaseLock).Scan(&acquired); err != nil {
+	if err = queryBobRow(ctx, lock, psql.Select(
+		sm.Columns(psql.F("pg_try_advisory_lock", psql.Arg(databaseLock))),
+	), &acquired); err != nil {
 		return err
 	}
 	if !acquired {

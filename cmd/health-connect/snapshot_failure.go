@@ -8,8 +8,13 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/aarondl/opt/omit"
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/im"
+	"github.com/stephenafamo/bob/dialect/psql/um"
 	"github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store/models"
 )
 
 func recordSnapshotFailure(ctx context.Context, db bob.DB, stream int64, window, version string, failure error) {
@@ -24,9 +29,22 @@ func recordSnapshotFailure(ctx context.Context, db bob.DB, stream int64, window,
 			status = "schema_error"
 			if len(schema.Payload) > 0 {
 				hash := sha256.Sum256(schema.Payload)
-				_, err := tx.ExecContext(ctx, `INSERT INTO ingest.quarantine(stream_id,window_key,api_version,payload,payload_hash)
- VALUES($1,$2,$3,$4,$5)
- ON CONFLICT(stream_id,window_key,payload_hash) DO UPDATE SET last_seen_at=now()`, stream, window, version, schema.Payload, hash[:])
+				_, err := models.IngestQuarantines.Insert(
+					&models.IngestQuarantineSetter{
+						StreamID:    omit.From(stream),
+						WindowKey:   omit.From(window),
+						APIVersion:  omit.From(version),
+						Payload:     omit.From(schema.Payload),
+						PayloadHash: omit.From(hash[:]),
+					},
+					im.OnConflict(
+						models.IngestQuarantines.Columns.StreamID,
+						models.IngestQuarantines.Columns.WindowKey,
+						models.IngestQuarantines.Columns.PayloadHash,
+					).DoUpdate(
+						im.Set(im.SetExpr(models.IngestQuarantines.Columns.LastSeenAt).To(psql.F("now"))),
+					),
+				).One(ctx, tx)
 				if err != nil {
 					return err
 				}
@@ -41,7 +59,13 @@ func recordSnapshotFailure(ctx context.Context, db bob.DB, stream int64, window,
 				status = "retry_wait"
 			}
 		}
-		_, err := tx.ExecContext(ctx, "UPDATE ops.coverage SET status=$1 WHERE stream_id=$2 AND window_key=$3", status, stream, window)
+		_, err := models.OpsCoverages.Update(
+			(&models.OpsCoverageSetter{Status: omit.From(status)}).UpdateMod(),
+			um.Where(psql.And(
+				models.OpsCoverages.Columns.StreamID.EQ(psql.Arg(stream)),
+				models.OpsCoverages.Columns.WindowKey.EQ(psql.Arg(window)),
+			)),
+		).All(ctx, tx)
 		return err
 	})
 	if err != nil {

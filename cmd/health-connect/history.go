@@ -3,11 +3,15 @@ package main
 import (
 	"context"
 	"log"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
 	"github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store/models"
 )
 
 var representations = []struct{ code, rep string }{
@@ -44,38 +48,116 @@ func syncHistory(ctx context.Context, db bob.DB, reader google.Reader, account i
 }
 
 func historyWindows(ctx context.Context, db bob.DB, account int64, kind, rep string, earliest, today time.Time) ([]time.Time, error) {
-	if earliest.After(today.AddDate(0, 0, -3)) {
+	lastDay := today.AddDate(0, 0, -3)
+	if earliest.After(lastDay) {
 		return nil, nil
 	}
-	rows, err := db.QueryContext(ctx, `
- WITH dates AS (
-   SELECT value::date AS day
-   FROM generate_series($1::date::timestamp,$2::date::timestamp,interval '1 day') dates(value)
- ), coverage AS (
-   SELECT c.window_key,c.attempted,c.succeeded
-   FROM ops.coverage c JOIN ops.streams s ON s.id=c.stream_id
-   WHERE s.provider_account_id=$3 AND s.provider_type=$4 AND s.representation=$5
- )
- SELECT day FROM dates LEFT JOIN coverage ON coverage.window_key=to_char(day,'YYYY-MM-DD')
- WHERE attempted IS NULL OR (
-  attempted<now()-interval '1 day' AND (
-   succeeded IS NULL OR
-   succeeded<now()-CASE WHEN day >= $2::date-27 THEN interval '1 day' ELSE interval '90 days' END
-  )
- )
- ORDER BY (day >= $2::date-27) DESC, (succeeded IS NULL) DESC,
-          attempted NULLS FIRST,day DESC LIMIT 3`, earliest, today.AddDate(0, 0, -3), account, kind, rep)
+	streams, err := models.OpsStreams.Query(
+		sm.Where(models.OpsStreams.Columns.ProviderAccountID.EQ(psql.Arg(account))),
+		sm.Where(models.OpsStreams.Columns.ProviderType.EQ(psql.Arg(kind))),
+		sm.Where(models.OpsStreams.Columns.Representation.EQ(psql.Arg(rep))),
+	).All(ctx, db)
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
-	var result []time.Time
-	for rows.Next() {
-		var day time.Time
-		if err = rows.Scan(&day); err != nil {
+	type coverageWindow struct {
+		windowKey  string
+		attempted  time.Time
+		hasAttempt bool
+		succeeded  time.Time
+		hasSuccess bool
+	}
+	var coverage []coverageWindow
+	for _, stream := range streams {
+		rows, err := stream.Coverages().All(ctx, db)
+		if err != nil {
 			return nil, err
 		}
-		result = append(result, time.Date(day.Year(), day.Month(), day.Day(), 0, 0, 0, 0, time.UTC))
+		for _, row := range rows {
+			attempted, hasAttempt := row.Attempted.Get()
+			succeeded, hasSuccess := row.Succeeded.Get()
+			coverage = append(coverage, coverageWindow{
+				windowKey:  row.WindowKey,
+				attempted:  attempted,
+				hasAttempt: hasAttempt,
+				succeeded:  succeeded,
+				hasSuccess: hasSuccess,
+			})
+		}
 	}
-	return result, rows.Err()
+	now := time.Now()
+	type candidate struct {
+		day              time.Time
+		recent           bool
+		successMissing   bool
+		attempted        time.Time
+		attemptedMissing bool
+	}
+	var candidates []candidate
+	for day := earliest; !day.After(lastDay); day = day.AddDate(0, 0, 1) {
+		windowKey := day.Format(time.DateOnly)
+		recent := !day.Before(lastDay.AddDate(0, 0, -27))
+		found := false
+		for _, row := range coverage {
+			if row.windowKey != windowKey {
+				continue
+			}
+			found = true
+			if !row.hasAttempt {
+				candidates = append(candidates, candidate{day: day, recent: recent, successMissing: !row.hasSuccess, attemptedMissing: true})
+				continue
+			}
+			if !row.attempted.Before(now.Add(-24 * time.Hour)) {
+				continue
+			}
+			retryAfter := now.Add(-90 * 24 * time.Hour)
+			if recent {
+				retryAfter = now.Add(-24 * time.Hour)
+			}
+			if !row.hasSuccess || row.succeeded.Before(retryAfter) {
+				candidates = append(candidates, candidate{day: day, recent: recent, successMissing: !row.hasSuccess, attempted: row.attempted})
+			}
+		}
+		if !found {
+			candidates = append(candidates, candidate{day: day, recent: recent, successMissing: true, attemptedMissing: true})
+		}
+	}
+	slices.SortFunc(candidates, func(a, b candidate) int {
+		if a.recent != b.recent {
+			if a.recent {
+				return -1
+			}
+			return 1
+		}
+		if a.successMissing != b.successMissing {
+			if a.successMissing {
+				return -1
+			}
+			return 1
+		}
+		if a.attemptedMissing != b.attemptedMissing {
+			if a.attemptedMissing {
+				return -1
+			}
+			return 1
+		}
+		if !a.attempted.Equal(b.attempted) {
+			if a.attempted.Before(b.attempted) {
+				return -1
+			}
+			return 1
+		}
+		if !a.day.Equal(b.day) {
+			if a.day.After(b.day) {
+				return -1
+			}
+			return 1
+		}
+		return 0
+	})
+	result := make([]time.Time, 0, min(len(candidates), 3))
+	for _, candidate := range candidates[:min(len(candidates), 3)] {
+		result = append(result, time.Date(candidate.day.Year(), candidate.day.Month(), candidate.day.Day(), 0, 0, 0, 0, time.UTC))
+	}
+	return result, nil
 }

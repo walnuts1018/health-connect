@@ -7,8 +7,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aarondl/opt/omit"
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/im"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
 	"github.com/walnuts1018/health-connect/provider/google"
+	"github.com/walnuts1018/health-connect/store/models"
 	"golang.org/x/time/rate"
 )
 
@@ -24,10 +29,19 @@ func TestWeightSnapshot(t *testing.T) {
 	}
 	defer db.Close()
 	var id int64
-	err = db.QueryRowContext(ctx, "INSERT INTO health.provider_accounts(provider,external_subject) VALUES ('test','synthetic') ON CONFLICT(provider) DO UPDATE SET provider='test' RETURNING id").Scan(&id)
+	account, err := models.HealthProviderAccounts.Insert(
+		&models.HealthProviderAccountSetter{
+			Provider:        omit.From("test"),
+			ExternalSubject: omit.From("synthetic"),
+		},
+		im.OnConflict(models.HealthProviderAccounts.Columns.Provider).DoUpdate(
+			im.SetExpr(models.HealthProviderAccounts.Columns.Provider).To(im.Excluded("provider")),
+		),
+	).One(ctx, db)
 	if err != nil {
 		t.Fatal(err)
 	}
+	id = account.ID
 	body := `{"dataPoints":[{"weight":{"sampleTime":{"physicalTime":"2026-01-01T02:00:00.123456789Z"},"weightGrams":61321}}]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(body)) }))
 	defer srv.Close()
@@ -45,9 +59,23 @@ func TestWeightSnapshot(t *testing.T) {
 	if run() == nil {
 		t.Fatal("schema error accepted")
 	}
-	var n int
-	err = db.QueryRowContext(ctx, "SELECT count(*) FROM analytics.weight_measurements w JOIN health.records r ON w.record_id=r.id WHERE w.provider='test' AND kilograms=61.321 AND start_submicrosecond_ns=789").Scan(&n)
-	if err != nil || n != 1 {
-		t.Fatalf("rows %d: %v", n, err)
+	measurements, err := models.AnalyticsWeightMeasurements.Query(
+		sm.Where(models.AnalyticsWeightMeasurements.Columns.Provider.EQ(psql.S("test"))),
+		sm.Where(models.AnalyticsWeightMeasurements.Columns.Kilograms.EQ(psql.Arg("61.321"))),
+	).All(ctx, db)
+	if err != nil || len(measurements) != 1 {
+		t.Fatalf("rows %d: %v", len(measurements), err)
+	}
+	recordID, ok := measurements[0].RecordID.Get()
+	if !ok {
+		t.Fatal("measurement has no record ID")
+	}
+	record, err := models.FindHealthRecord(ctx, db, recordID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	submicrosecond, ok := record.StartSubmicrosecondNS.Get()
+	if !ok || submicrosecond != 789 {
+		t.Fatalf("start submicrosecond nanoseconds %d, present %t", submicrosecond, ok)
 	}
 }
