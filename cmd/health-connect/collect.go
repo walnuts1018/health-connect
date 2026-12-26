@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/stephenafamo/bob"
@@ -14,6 +15,7 @@ import (
 	"github.com/walnuts1018/health-connect/oauth"
 	"github.com/walnuts1018/health-connect/provider/google"
 	"github.com/walnuts1018/health-connect/store/models"
+	"golang.org/x/sync/errgroup"
 )
 
 func collect(ctx context.Context, db bob.DB) error {
@@ -57,15 +59,27 @@ func collect(ctx context.Context, db bob.DB) error {
 	if err != nil {
 		return err
 	}
-	failed := false
-	today := time.Now().UTC().Truncate(24 * time.Hour)
+	var failed atomic.Bool
+	now := time.Now()
+	today := now.UTC().Truncate(24 * time.Hour)
+	unsupportedCutoff := now.Add(-7 * 24 * time.Hour)
+	resourceCutoff := now.Add(-6 * time.Hour)
+
 	for _, resource := range google.Resources {
+		if windowRecentlySucceeded(ctx, db, id, resource.Type, "resource", today.Format(time.DateOnly), resourceCutoff) {
+			continue
+		}
 		if err := snapshot(ctx, db, r, resource, "resource", today, id, owner); err != nil {
-			failed = true
+			failed.Store(true)
 			log.Printf("resource failed type=%s", resource.Type)
 		}
 	}
-	for day := range 3 {
+
+	group, groupCtx := errgroup.WithContext(ctx)
+	group.SetLimit(2)
+	for day := range 2 {
+		targetDay := today.AddDate(0, 0, -day)
+		dayKey := targetDay.Format(time.DateOnly)
 		for _, e := range google.Catalog {
 			if e.Shape == "C" {
 				continue
@@ -77,32 +91,50 @@ func collect(ctx context.Context, db bob.DB) error {
 				if !strings.Contains(e.Methods, m.code) {
 					continue
 				}
-				if err := ctx.Err(); err != nil {
-					return err
+				if streamUnsupportedRecently(ctx, db, id, e.Type, m.rep, unsupportedCutoff) {
+					continue
 				}
-				if err := lock.PingContext(ctx); err != nil {
-					return err
+				if day > 0 {
+					cutoff := now.Add(-6 * time.Hour)
+					if m.rep == "physical_rollup" {
+						cutoff = today
+					}
+					if windowRecentlySucceeded(ctx, db, id, e.Type, m.rep, dayKey, cutoff) {
+						continue
+					}
 				}
-				if err := snapshot(ctx, db, r, e, m.rep, today.AddDate(0, 0, -day), id, owner); err != nil {
-					failed = true
-					log.Printf("sync failed type=%s representation=%s", e.Type, m.rep)
-				}
+				e, rep := e, m.rep
+				group.Go(func() error {
+					if groupCtx.Err() != nil {
+						return nil
+					}
+					if err := snapshot(groupCtx, db, r, e, rep, targetDay, id, owner); err != nil {
+						failed.Store(true)
+						log.Printf("sync failed type=%s representation=%s", e.Type, rep)
+					}
+					return nil
+				})
 			}
 		}
 	}
+	_ = group.Wait()
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
 	if err := syncWorkoutExports(ctx, db, r, id); err != nil {
-		failed = true
+		failed.Store(true)
 		log.Print("workout export sync failed")
 	}
 	if err := syncHistory(ctx, db, r, id, owner, earliest, today); err != nil {
-		failed = true
+		failed.Store(true)
 		log.Print("history scheduling failed")
 	}
 	if err := syncCatalogs(ctx, db, r, id, owner, today); err != nil {
-		failed = true
+		failed.Store(true)
 		log.Print("catalog sync failed")
 	}
-	if failed {
+	if failed.Load() {
 		return errors.New("collection finished with failures")
 	}
 
@@ -123,7 +155,7 @@ func syncCatalogs(ctx context.Context, db bob.DB, r google.Reader, account int64
 			if err := ctx.Err(); err != nil {
 				return err
 			}
-			if catalogRecentlySynced(ctx, db, account, e.Type, m.rep, cutoff) {
+			if windowRecentlySucceeded(ctx, db, account, e.Type, m.rep, "all", cutoff) {
 				continue
 			}
 			catalogCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -141,7 +173,7 @@ func syncCatalogs(ctx context.Context, db bob.DB, r google.Reader, account int64
 	return nil
 }
 
-func catalogRecentlySynced(ctx context.Context, db bob.DB, account int64, providerType, rep string, cutoff time.Time) bool {
+func windowRecentlySucceeded(ctx context.Context, db bob.DB, account int64, providerType, rep, key string, cutoff time.Time) bool {
 	stream, err := models.OpsStreams.Query(
 		sm.Where(models.OpsStreams.Columns.ProviderAccountID.EQ(psql.Arg(account))),
 		sm.Where(models.OpsStreams.Columns.ProviderType.EQ(psql.Arg(providerType))),
@@ -152,7 +184,7 @@ func catalogRecentlySynced(ctx context.Context, db bob.DB, account int64, provid
 	}
 	cov, err := models.OpsCoverages.Query(
 		sm.Where(models.OpsCoverages.Columns.StreamID.EQ(psql.Arg(stream.ID))),
-		sm.Where(models.OpsCoverages.Columns.WindowKey.EQ(psql.S("all"))),
+		sm.Where(models.OpsCoverages.Columns.WindowKey.EQ(psql.Arg(key))),
 		sm.Where(models.OpsCoverages.Columns.Status.EQ(psql.S("succeeded"))),
 	).One(ctx, db)
 	if err != nil {
@@ -160,4 +192,25 @@ func catalogRecentlySynced(ctx context.Context, db bob.DB, account int64, provid
 	}
 	succeeded, ok := cov.Succeeded.Get()
 	return ok && succeeded.After(cutoff)
+}
+
+func streamUnsupportedRecently(ctx context.Context, db bob.DB, account int64, providerType, rep string, cutoff time.Time) bool {
+	stream, err := models.OpsStreams.Query(
+		sm.Where(models.OpsStreams.Columns.ProviderAccountID.EQ(psql.Arg(account))),
+		sm.Where(models.OpsStreams.Columns.ProviderType.EQ(psql.Arg(providerType))),
+		sm.Where(models.OpsStreams.Columns.Representation.EQ(psql.Arg(rep))),
+	).One(ctx, db)
+	if err != nil {
+		return false
+	}
+	cov, err := models.OpsCoverages.Query(
+		sm.Where(models.OpsCoverages.Columns.StreamID.EQ(psql.Arg(stream.ID))),
+		sm.OrderBy(models.OpsCoverages.Columns.Attempted).Desc(),
+		sm.Limit(1),
+	).One(ctx, db)
+	if err != nil || cov.Status != "unsupported" {
+		return false
+	}
+	attempted, ok := cov.Attempted.Get()
+	return ok && attempted.After(cutoff)
 }

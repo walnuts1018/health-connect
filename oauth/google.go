@@ -66,7 +66,7 @@ func NewGoogle(db bob.DB) (*Google, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Google{db: db, config: config, cipher: aead, limiter: rate.NewLimiter(2, 2), httpClient: &http.Client{Timeout: 30 * time.Second}}, nil
+	return &Google{db: db, config: config, cipher: aead, limiter: rate.NewLimiter(3, 4), httpClient: &http.Client{Timeout: 30 * time.Second}}, nil
 }
 
 func (g *Google) context(ctx context.Context) context.Context {

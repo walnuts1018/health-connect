@@ -25,12 +25,23 @@ import (
 	"github.com/walnuts1018/health-connect/store/models"
 )
 
-func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, rep string, start time.Time, account int64, subject string) (err error) {
-	var sid int64
-	window := start.Format(time.DateOnly)
+func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, rep string, start time.Time, account int64, subject string) error {
+	return snapshotRange(ctx, c, r, e, rep, start, start.AddDate(0, 0, 1), account, subject)
+}
+
+func windowKey(e google.Entry, start, end time.Time) string {
 	if e.Shape == "C" || e.Type == "irregular-rhythm-notification" {
-		window = "all"
+		return "all"
 	}
+	if end.Equal(start.AddDate(0, 0, 1)) {
+		return start.Format(time.DateOnly)
+	}
+	return start.Format(time.DateOnly) + ".." + end.Format(time.DateOnly)
+}
+
+func snapshotRange(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, rep string, start, end time.Time, account int64, subject string) (err error) {
+	var sid int64
+	window := windowKey(e, start, end)
 	stream, err := models.OpsStreams.Insert(
 		&models.OpsStreamSetter{
 			ProviderAccountID: omit.From(account),
@@ -77,7 +88,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 	}()
 	seen := map[[32]byte]int{}
 	count := 0
-	err = r.Read(ctx, e, rep, start, func(raw json.RawMessage) error {
+	err = r.ReadRange(ctx, e, rep, start, end, func(raw json.RawMessage) error {
 		var p google.Point
 		var m map[string]json.RawMessage
 		if json.Unmarshal(raw, &p) != nil || json.Unmarshal(raw, &m) != nil {

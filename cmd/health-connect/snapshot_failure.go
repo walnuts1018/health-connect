@@ -51,6 +51,8 @@ func recordSnapshotFailure(ctx context.Context, db bob.DB, stream int64, window,
 			}
 		case errors.As(failure, &request):
 			switch {
+			case request.Status == http.StatusBadRequest || request.Status == http.StatusNotFound:
+				status = "unsupported"
 			case request.Status == http.StatusForbidden:
 				status = "permission_denied"
 			case request.Status == http.StatusUnauthorized:

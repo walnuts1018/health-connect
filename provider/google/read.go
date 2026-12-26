@@ -51,7 +51,10 @@ type Point struct {
 }
 
 func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, visit func(json.RawMessage) error) error {
-	end := start.AddDate(0, 0, 1)
+	return r.ReadRange(ctx, e, rep, start, start.AddDate(0, 0, 1), visit)
+}
+
+func (r Reader) ReadRange(ctx context.Context, e Entry, rep string, start, end time.Time, visit func(json.RawMessage) error) error {
 	field := strings.ReplaceAll(e.Type, "-", "_")
 	suffix := map[string]string{"S": "sample_time.physical_time", "I": "interval.start_time", "D": "date", "E": "interval.civil_start_time"}[e.Shape]
 	layout := time.RFC3339
