@@ -8,8 +8,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/pressly/goose/v3"
 	"github.com/stephenafamo/bob"
+	"github.com/stephenafamo/bob/dialect/psql"
+	"github.com/stephenafamo/bob/dialect/psql/sm"
 	"github.com/walnuts1018/health-connect/graph"
 	"github.com/walnuts1018/health-connect/oauth"
 )
@@ -33,7 +34,18 @@ func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	mux.HandleFunc("GET /oauth/google/callback", googleOAuth.Callback)
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
-		v, err := goose.GetDBVersionContext(r.Context(), db.DB)
+		conn, err := db.Conn(r.Context())
+		if err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
+		defer conn.Close()
+		var v int64
+		err = queryBobRow(r.Context(), conn, psql.Select(
+			sm.Columns(psql.F("max", psql.Quote("version_id"))),
+			sm.From(psql.Quote("public", "goose_db_version")),
+			sm.Where(psql.Quote("is_applied").EQ(psql.Arg(true))),
+		), &v)
 		if err != nil || v != schemaVersion {
 			w.WriteHeader(http.StatusServiceUnavailable)
 		}

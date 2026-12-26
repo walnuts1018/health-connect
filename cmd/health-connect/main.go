@@ -16,7 +16,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
 	defer stop()
 	if err := execute(ctx); err != nil && !errors.Is(err, context.Canceled) {
-		log.Fatal("command failed")
+		log.Fatalf("command failed: %v", err)
 	}
 }
 func execute(ctx context.Context) error {
