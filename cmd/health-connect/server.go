@@ -30,7 +30,7 @@ func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	mux.HandleFunc("GET /oauth2/login", zitadel.Login)
 	mux.HandleFunc("GET /oauth2/callback", zitadel.Callback)
 	mux.HandleFunc("POST /oauth2/logout", zitadel.Logout)
-	mux.Handle("POST /graphql", zitadel.RequireOwner(graph.Handler(db)))
+	mux.Handle("POST /graphql", zitadel.RequireGraphQL(graph.Handler(db)))
 	mux.Handle("POST /oauth/google/start", zitadel.RequireOwner(http.HandlerFunc(googleOAuth.Start)))
 	mux.Handle("GET /oauth/google/status", zitadel.RequireOwner(http.HandlerFunc(googleOAuth.Status)))
 	mux.HandleFunc("GET /oauth/google/callback", googleOAuth.Callback)

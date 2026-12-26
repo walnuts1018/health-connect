@@ -63,4 +63,12 @@ func TestOwner(t *testing.T) {
 			t.Errorf("unexpected status %d for %v", w.Code, tc)
 		}
 	}
+
+	hrReq := httptest.NewRequestWithContext(WithHeartReaderOnly(t.Context()), "POST", "/graphql", strings.NewReader(`{"query":"{ weight_measurements(limit: 1) { record_id } }"}`))
+	hrReq.Header.Set("Content-Type", "application/json")
+	hrRes := httptest.NewRecorder()
+	Handler(bob.DB{}).ServeHTTP(hrRes, hrReq)
+	if !strings.Contains(hrRes.Body.String(), "forbidden") {
+		t.Errorf("expected forbidden for heart reader querying weight_measurements, got: %s", hrRes.Body.String())
+	}
 }

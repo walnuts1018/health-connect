@@ -1,4 +1,5 @@
 type Query {
+  latest_heart_rate: HeartRates
   active_energy_expenditures(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpenditures!]!
   active_energy_expenditures_aggregates(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpendituresAggregates!]!
   active_minutes(limit: Int! = 100, offset: Int! = 0): [ActiveMinutes!]!

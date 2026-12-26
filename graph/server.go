@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
@@ -37,6 +38,15 @@ func Handler(db bob.DB) http.Handler {
 	srv := handler.New(NewExecutableSchema(Config{Resolvers: &Resolver{DB: db}}))
 	srv.AddTransport(transport.POST{})
 	srv.Use(extension.FixedComplexityLimit(150))
+	srv.AroundFields(func(ctx context.Context, next graphql.Resolver) (any, error) {
+		if IsHeartReaderOnly(ctx) {
+			fc := graphql.GetFieldContext(ctx)
+			if fc != nil && fc.Object == "Query" && fc.Field.Name != "latest_heart_rate" && fc.Field.Name != "__typename" {
+				return nil, errors.New("forbidden")
+			}
+		}
+		return next(ctx)
+	})
 	return http.MaxBytesHandler(srv, 64<<10)
 }
 

@@ -12,10 +12,12 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
+	"github.com/walnuts1018/health-connect/graph"
 	"golang.org/x/oauth2"
 )
 
@@ -24,16 +26,19 @@ const (
 	sessionCookieName     = "__Host-health-connect-session"
 	zitadelRolesClaimName = "urn:zitadel:iam:org:project:roles"
 	defaultOwnerRole      = "health-connect-owner"
+	heartReaderRole       = "health-connect-heart-reader"
 	sessionTTL            = time.Hour
 	oidcStateTTL          = 10 * time.Minute
 )
 
 type Zitadel struct {
-	config   oauth2.Config
-	verifier *oidc.IDTokenVerifier
-	cipher   cipher.AEAD
-	owner    string
-	role     string
+	config    oauth2.Config
+	verifier  *oidc.IDTokenVerifier
+	cipher    cipher.AEAD
+	owner     string
+	role      string
+	clientID  string
+	projectID string
 }
 
 type oidcStatePayload struct {
@@ -84,7 +89,7 @@ func NewZitadel(ctx context.Context) (*Zitadel, error) {
 	if err != nil {
 		return nil, err
 	}
-	verifier := provider.Verifier(&oidc.Config{ClientID: clientID})
+	verifier := provider.Verifier(&oidc.Config{SkipClientIDCheck: true})
 	return &Zitadel{
 		config: oauth2.Config{
 			ClientID:     clientID,
@@ -93,31 +98,75 @@ func NewZitadel(ctx context.Context) (*Zitadel, error) {
 			Endpoint:     provider.Endpoint(),
 			Scopes:       []string{oidc.ScopeOpenID, "profile", zitadelRolesClaimName},
 		},
-		verifier: verifier,
-		cipher:   aead,
-		owner:    owner,
-		role:     role,
+		verifier:  verifier,
+		cipher:    aead,
+		owner:     owner,
+		role:      role,
+		clientID:  clientID,
+		projectID: os.Getenv("OIDC_PROJECT_ID"),
 	}, nil
 }
 
-func (z *Zitadel) verifyToken(ctx context.Context, rawToken string) (string, bool, error) {
+func (z *Zitadel) verifyClaims(ctx context.Context, rawToken string) (string, map[string]any, error) {
 	idToken, err := z.verifier.Verify(ctx, rawToken)
 	if err != nil {
-		return "", false, err
+		return "", nil, err
 	}
-	if idToken.Subject != z.owner {
-		return idToken.Subject, false, nil
+	audOK := slices.Contains(idToken.Audience, z.clientID) || (z.projectID != "" && slices.Contains(idToken.Audience, z.projectID))
+	if !audOK {
+		return "", nil, errors.New("unexpected audience")
 	}
 	var claims struct {
 		Roles map[string]any `json:"urn:zitadel:iam:org:project:roles"`
 	}
 	if err := idToken.Claims(&claims); err != nil {
-		return idToken.Subject, false, nil
+		return idToken.Subject, nil, nil
 	}
-	if _, ok := claims.Roles[z.role]; !ok {
-		return idToken.Subject, false, nil
+	return idToken.Subject, claims.Roles, nil
+}
+
+func (z *Zitadel) verifyToken(ctx context.Context, rawToken string) (string, bool, error) {
+	sub, roles, err := z.verifyClaims(ctx, rawToken)
+	if err != nil {
+		return "", false, err
 	}
-	return idToken.Subject, true, nil
+	if sub != z.owner {
+		return sub, false, nil
+	}
+	_, ok := roles[z.role]
+	return sub, ok, nil
+}
+
+func (z *Zitadel) RequireGraphQL(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		if token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok && token != "" {
+			sub, roles, err := z.verifyClaims(ctx, token)
+			if err != nil {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			if sub == z.owner {
+				if _, isOwner := roles[z.role]; isOwner {
+					next.ServeHTTP(w, r.WithContext(ctx))
+					return
+				}
+			}
+			if _, isHeartReader := roles[heartReaderRole]; isHeartReader {
+				next.ServeHTTP(w, r.WithContext(graph.WithHeartReaderOnly(ctx)))
+				return
+			}
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		if z.hasValidSession(r) {
+			next.ServeHTTP(w, r.WithContext(ctx))
+			return
+		}
+		w.WriteHeader(http.StatusUnauthorized)
+	})
 }
 
 func (z *Zitadel) sealCookie(name string, payload any, maxAge int, aad []byte) (*http.Cookie, error) {
