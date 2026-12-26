@@ -2,12 +2,13 @@ package store
 
 import (
 	"context"
+	"time"
+
 	"github.com/aarondl/opt/omit"
 	"github.com/aarondl/opt/omitnull"
 	"github.com/stephenafamo/bob"
 	"github.com/walnuts1018/health-connect/domain"
 	"github.com/walnuts1018/health-connect/store/models"
-	"time"
 )
 
 func split(t *time.Time) (omitnull.Val[time.Time], omitnull.Val[int16]) {

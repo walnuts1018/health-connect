@@ -1,15 +1,15 @@
 package main
 
 import (
-	"context"
-	"github.com/stephenafamo/bob"
-	"github.com/walnuts1018/health-connect/provider/google"
-	"golang.org/x/time/rate"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
 	"time"
+
+	"github.com/stephenafamo/bob"
+	"github.com/walnuts1018/health-connect/provider/google"
+	"golang.org/x/time/rate"
 )
 
 func TestWeightSnapshot(t *testing.T) {
@@ -17,7 +17,7 @@ func TestWeightSnapshot(t *testing.T) {
 	if dsn == "" {
 		t.Skip("requires isolated PostgreSQL")
 	}
-	ctx := context.Background()
+	ctx := t.Context()
 	db, err := bob.Open("pgx", dsn)
 	if err != nil {
 		t.Fatal(err)

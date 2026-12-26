@@ -31,11 +31,11 @@ func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	mux.Handle("POST /oauth/google/start", owner(http.HandlerFunc(googleOAuth.Start)))
 	mux.Handle("GET /oauth/google/status", owner(http.HandlerFunc(googleOAuth.Status)))
 	mux.HandleFunc("GET /oauth/google/callback", googleOAuth.Callback)
-	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) })
+	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 		v, err := goose.GetDBVersionContext(r.Context(), db.DB)
 		if err != nil || v != schemaVersion {
-			w.WriteHeader(503)
+			w.WriteHeader(http.StatusServiceUnavailable)
 		}
 	})
 	srv := http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}

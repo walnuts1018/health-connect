@@ -5,10 +5,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"golang.org/x/time/rate"
 	"net/http"
 	"strings"
 	"time"
+
+	"golang.org/x/time/rate"
 )
 
 type Entry struct{ Type, Field, Shape, Methods, Version, Table, Aggregate string }
@@ -79,7 +80,7 @@ func (r Reader) Read(ctx context.Context, e Entry, rep string, start time.Time, 
 	}
 	seen := map[string]bool{}
 	token := ""
-	for page := 0; page < 100000; page++ {
+	for range 100000 {
 		data, err := retryRequest(ctx, func() ([]byte, error) { return r.readPage(ctx, e, rep, filter, token, start, end) })
 		if err != nil {
 			return err

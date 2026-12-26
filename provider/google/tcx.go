@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/xml"
 	"errors"
-	"github.com/walnuts1018/health-connect/domain"
-	stable "google.golang.org/api/health/v4"
 	"io"
 	"net/http"
 	"regexp"
+
+	"github.com/walnuts1018/health-connect/domain"
+	stable "google.golang.org/api/health/v4"
 )
 
 var exercisePath = regexp.MustCompile(`^users/[a-zA-Z0-9_-]+/dataTypes/exercise/dataPoints/[a-zA-Z0-9_-]+$`)

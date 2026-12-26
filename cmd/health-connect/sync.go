@@ -6,12 +6,13 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"strings"
+	"time"
+
 	"github.com/stephenafamo/bob"
 	"github.com/walnuts1018/health-connect/domain"
 	"github.com/walnuts1018/health-connect/provider/google"
 	"github.com/walnuts1018/health-connect/store"
-	"strings"
-	"time"
 )
 
 func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, rep string, start time.Time, account int64, subject string) (err error) {
@@ -22,15 +23,15 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 	}
 	err = c.QueryRowContext(ctx, "INSERT INTO ops.streams(provider_account_id,provider_type,representation) VALUES($1,$2,$3) ON CONFLICT(provider_account_id,provider_type,representation,source_family,resolution) DO UPDATE SET provider_type=excluded.provider_type RETURNING id", account, e.Type, rep).Scan(&sid)
 	if err != nil {
-		return
+		return err
 	}
 	_, err = c.ExecContext(ctx, "INSERT INTO ops.coverage(stream_id,window_key,status) VALUES($1,$2,'running') ON CONFLICT(stream_id,window_key) DO UPDATE SET attempted=now(),status='running'", sid, window)
 	if err != nil {
-		return
+		return err
 	}
 	tx, err := c.Begin(ctx)
 	if err != nil {
-		return
+		return err
 	}
 	defer func() {
 		tx.Rollback(context.WithoutCancel(ctx))
@@ -199,19 +200,19 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		return nil
 	})
 	if err != nil {
-		return
+		return err
 	}
 	_, err = tx.ExecContext(ctx, "UPDATE ingest.records SET absent_since=coalesce(absent_since,now()) WHERE stream_id=$1 AND window_key=$2 AND last_seen_at<now()", sid, window)
 	if err != nil {
-		return
+		return err
 	}
 	_, err = tx.ExecContext(ctx, "DELETE FROM ingest.records WHERE stream_id=$1 AND window_key=$2 AND absent_since<=now()-interval '24 hours'", sid, window)
 	if err != nil {
-		return
+		return err
 	}
 	_, err = tx.ExecContext(ctx, "UPDATE ops.coverage SET succeeded=now(),status='succeeded',records=$3 WHERE stream_id=$1 AND window_key=$2", sid, window, count)
 	if err != nil {
-		return
+		return err
 	}
 	return tx.Commit(ctx)
 }

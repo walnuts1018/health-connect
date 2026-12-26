@@ -3,12 +3,13 @@ package main
 import (
 	"context"
 	"errors"
-	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/stephenafamo/bob"
 	"log"
 	"os"
 	"os/signal"
 	"syscall"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/stephenafamo/bob"
 )
 
 func main() {

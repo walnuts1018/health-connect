@@ -60,7 +60,7 @@ func collect(ctx context.Context, db bob.DB) error {
 			log.Printf("resource failed type=%s", resource.Type)
 		}
 	}
-	for day := 0; day < 3; day++ {
+	for day := range 3 {
 		for _, e := range google.Catalog {
 			if day > 0 && (e.Shape == "C" || e.Type == "irregular-rhythm-notification") {
 				continue

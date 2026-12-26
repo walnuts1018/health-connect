@@ -4,14 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"strings"
+	"time"
+
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/stephenafamo/bob"
-	"net/http"
-	"strings"
-	"time"
 )
 
 type Resolver struct{ DB bob.DB }
@@ -70,16 +71,16 @@ func requireOwner(next http.Handler, owner string, verifier *oidc.IDTokenVerifie
 		defer cancel()
 		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 		if !ok || token == "" {
-			w.WriteHeader(401)
+			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 		id, err := verifier.Verify(ctx, token)
 		if err != nil {
-			w.WriteHeader(401)
+			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 		if id.Subject != owner {
-			w.WriteHeader(403)
+			w.WriteHeader(http.StatusForbidden)
 			return
 		}
 		next.ServeHTTP(w, r.WithContext(ctx))

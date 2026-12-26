@@ -1,13 +1,13 @@
 package google
 
 import (
-	"context"
 	"encoding/json"
-	"golang.org/x/time/rate"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"golang.org/x/time/rate"
 )
 
 func TestEmptyIntermediatePage(t *testing.T) {
@@ -26,7 +26,7 @@ func TestEmptyIntermediatePage(t *testing.T) {
 	}))
 	defer srv.Close()
 	n := 0
-	err := (Reader{srv.Client(), srv.URL, rate.NewLimiter(rate.Inf, 1)}).Read(context.Background(), Entry{Type: "steps", Shape: "I", Version: "v4"}, "raw", time.Now(), func(raw json.RawMessage) error { n++; return nil })
+	err := (Reader{srv.Client(), srv.URL, rate.NewLimiter(rate.Inf, 1)}).Read(t.Context(), Entry{Type: "steps", Shape: "I", Version: "v4"}, "raw", time.Now(), func(raw json.RawMessage) error { n++; return nil })
 	if err != nil || n != 1 {
 		t.Fatalf("received %d: %v", n, err)
 	}

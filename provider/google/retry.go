@@ -39,8 +39,7 @@ func apiError(ctx context.Context, err error) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	var response *googleapi.Error
-	if errors.As(err, &response) {
+	if response, ok := errors.AsType[*googleapi.Error](err); ok {
 		switch response.Code {
 		case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
 			return &RequestError{Status: response.Code, Delay: retryDelay(response.Header.Get("Retry-After")), Temporary: true}
