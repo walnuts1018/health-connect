@@ -64,11 +64,12 @@ func TestOwner(t *testing.T) {
 		}
 	}
 
-	hrReq := httptest.NewRequestWithContext(WithHeartReaderOnly(t.Context()), "POST", "/graphql", strings.NewReader(`{"query":"{ weight_measurements(limit: 1) { record_id } }"}`))
+	hrCtx := WithCallerRoles(t.Context(), false, map[string]struct{}{"read:heart_rates": {}})
+	hrReq := httptest.NewRequestWithContext(hrCtx, "POST", "/graphql", strings.NewReader(`{"query":"{ weight_measurements(limit: 1) { record_id } }"}`))
 	hrReq.Header.Set("Content-Type", "application/json")
 	hrRes := httptest.NewRecorder()
 	Handler(bob.DB{}).ServeHTTP(hrRes, hrReq)
 	if !strings.Contains(hrRes.Body.String(), "forbidden") {
-		t.Errorf("expected forbidden for heart reader querying weight_measurements, got: %s", hrRes.Body.String())
+		t.Errorf("expected forbidden for read:heart_rates querying weight_measurements, got: %s", hrRes.Body.String())
 	}
 }

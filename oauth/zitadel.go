@@ -26,7 +26,6 @@ const (
 	sessionCookieName     = "__Host-health-connect-session"
 	zitadelRolesClaimName = "urn:zitadel:iam:org:project:roles"
 	defaultOwnerRole      = "health-connect-owner"
-	heartReaderRole       = "health-connect-heart-reader"
 	sessionTTL            = time.Hour
 	oidcStateTTL          = 10 * time.Minute
 )
@@ -148,21 +147,29 @@ func (z *Zitadel) RequireGraphQL(next http.Handler) http.Handler {
 				w.WriteHeader(http.StatusUnauthorized)
 				return
 			}
+			roleSet := make(map[string]struct{}, len(roles))
+			hasReadRole := false
+			for name := range roles {
+				roleSet[name] = struct{}{}
+				if strings.HasPrefix(name, "read:") {
+					hasReadRole = true
+				}
+			}
 			if sub == z.owner {
-				if _, isOwner := roles[z.role]; isOwner {
-					next.ServeHTTP(w, r.WithContext(ctx))
+				if _, isOwner := roleSet[z.role]; isOwner {
+					next.ServeHTTP(w, r.WithContext(graph.WithCallerRoles(ctx, true, roleSet)))
 					return
 				}
 			}
-			if _, isHeartReader := roles[heartReaderRole]; isHeartReader {
-				next.ServeHTTP(w, r.WithContext(graph.WithHeartReaderOnly(ctx)))
+			if hasReadRole {
+				next.ServeHTTP(w, r.WithContext(graph.WithCallerRoles(ctx, false, roleSet)))
 				return
 			}
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
 		if z.hasValidSession(r) {
-			next.ServeHTTP(w, r.WithContext(ctx))
+			next.ServeHTTP(w, r.WithContext(graph.WithCallerRoles(ctx, true, nil)))
 			return
 		}
 		w.WriteHeader(http.StatusUnauthorized)

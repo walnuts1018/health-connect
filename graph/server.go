@@ -39,11 +39,9 @@ func Handler(db bob.DB) http.Handler {
 	srv.AddTransport(transport.POST{})
 	srv.Use(extension.FixedComplexityLimit(150))
 	srv.AroundFields(func(ctx context.Context, next graphql.Resolver) (any, error) {
-		if IsHeartReaderOnly(ctx) {
-			fc := graphql.GetFieldContext(ctx)
-			if fc != nil && fc.Object == "Query" && fc.Field.Name != "latest_heart_rate" && fc.Field.Name != "__typename" {
-				return nil, errors.New("forbidden")
-			}
+		fc := graphql.GetFieldContext(ctx)
+		if fc != nil && fc.Object == "Query" && !CanQueryField(ctx, fc.Field.Name) {
+			return nil, errors.New("forbidden")
 		}
 		return next(ctx)
 	})

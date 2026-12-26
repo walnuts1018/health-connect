@@ -970,7 +970,7 @@ type ComplexityRoot struct {
 		HeartRateZoneDurationsAggregatesTimeInHeartRateZones   func(childComplexity int, limit int, offset int) int
 		HeartRateZoneEnergyAggregates                          func(childComplexity int, limit int, offset int) int
 		HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones  func(childComplexity int, limit int, offset int) int
-		HeartRates                                             func(childComplexity int, limit int, offset int) int
+		HeartRates                                             func(childComplexity int, limit int, offset int, order model.SortOrder) int
 		HeartRatesAggregates                                   func(childComplexity int, limit int, offset int) int
 		HeightMeasurements                                     func(childComplexity int, limit int, offset int) int
 		HydrationLogs                                          func(childComplexity int, limit int, offset int) int
@@ -978,7 +978,6 @@ type ComplexityRoot struct {
 		IrregularRhythmNotifications                           func(childComplexity int, limit int, offset int) int
 		IrregularRhythmNotificationsAlertWindowsHeartBeats     func(childComplexity int, limit int, offset int) int
 		IrregularRhythmNotificationsAlertWindowsModel          func(childComplexity int, limit int, offset int) int
-		LatestHeartRate                                        func(childComplexity int) int
 		NutritionLogs                                          func(childComplexity int, limit int, offset int) int
 		NutritionLogsAggregates                                func(childComplexity int, limit int, offset int) int
 		NutritionLogsAggregatesNutrients                       func(childComplexity int, limit int, offset int) int
@@ -1543,7 +1542,6 @@ type ComplexityRoot struct {
 // region    ************************** generated!.gotpl **************************
 
 type QueryResolver interface {
-	LatestHeartRate(ctx context.Context) (*model.HeartRates, error)
 	ActiveEnergyExpenditures(ctx context.Context, limit int, offset int) ([]*model.ActiveEnergyExpenditures, error)
 	ActiveEnergyExpendituresAggregates(ctx context.Context, limit int, offset int) ([]*model.ActiveEnergyExpendituresAggregates, error)
 	ActiveMinutes(ctx context.Context, limit int, offset int) ([]*model.ActiveMinutes, error)
@@ -1593,7 +1591,7 @@ type QueryResolver interface {
 	HeartRateZoneDurationsAggregatesTimeInHeartRateZones(ctx context.Context, limit int, offset int) ([]*model.HeartRateZoneDurationsAggregatesTimeInHeartRateZones, error)
 	HeartRateZoneEnergyAggregates(ctx context.Context, limit int, offset int) ([]*model.HeartRateZoneEnergyAggregates, error)
 	HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones(ctx context.Context, limit int, offset int) ([]*model.HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones, error)
-	HeartRates(ctx context.Context, limit int, offset int) ([]*model.HeartRates, error)
+	HeartRates(ctx context.Context, limit int, offset int, order model.SortOrder) ([]*model.HeartRates, error)
 	HeartRatesAggregates(ctx context.Context, limit int, offset int) ([]*model.HeartRatesAggregates, error)
 	HeightMeasurements(ctx context.Context, limit int, offset int) ([]*model.HeightMeasurements, error)
 	HydrationLogs(ctx context.Context, limit int, offset int) ([]*model.HydrationLogs, error)
@@ -6446,7 +6444,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Query.HeartRates(childComplexity, args["limit"].(int), args["offset"].(int)), true
+		return e.ComplexityRoot.Query.HeartRates(childComplexity, args["limit"].(int), args["offset"].(int), args["order"].(model.SortOrder)), true
 	case "Query.heart_rates_aggregates":
 		if e.ComplexityRoot.Query.HeartRatesAggregates == nil {
 			break
@@ -6525,12 +6523,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.IrregularRhythmNotificationsAlertWindowsModel(childComplexity, args["limit"].(int), args["offset"].(int)), true
-	case "Query.latest_heart_rate":
-		if e.ComplexityRoot.Query.LatestHeartRate == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Query.LatestHeartRate(childComplexity), true
 	case "Query.nutrition_logs":
 		if e.ComplexityRoot.Query.NutritionLogs == nil {
 			break
@@ -13671,6 +13663,14 @@ func (ec *executionContext) field_Query_heart_rates_args(ctx context.Context, ra
 		return nil, err
 	}
 	args["offset"] = arg1
+	arg2, err := graphql.ProcessArgField(ctx, rawArgs, "order",
+		func(ctx context.Context, v any) (model.SortOrder, error) {
+			return ec.unmarshalNSortOrder2githubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐSortOrder(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["order"] = arg2
 	return args, nil
 }
 
@@ -30702,38 +30702,6 @@ func (ec *executionContext) fieldContext_OxygenSaturationMeasurements_kind(_ con
 	return graphql.NewScalarFieldContext("OxygenSaturationMeasurements", field, false, false, "String")
 }
 
-func (ec *executionContext) _Query_latest_heart_rate(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Query_latest_heart_rate(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return ec.Resolvers.Query().LatestHeartRate(ctx)
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.HeartRates) graphql.Marshaler {
-			return ec.marshalOHeartRates2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐHeartRates(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_Query_latest_heart_rate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "Query",
-		Field:      field,
-		IsMethod:   true,
-		IsResolver: true,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_HeartRates(ctx, field)
-		},
-	}
-	return fc, nil
-}
-
 func (ec *executionContext) _Query_active_energy_expenditures(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -32900,7 +32868,7 @@ func (ec *executionContext) _Query_heart_rates(ctx context.Context, field graphq
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Query().HeartRates(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int))
+			return ec.Resolvers.Query().HeartRates(ctx, fc.Args["limit"].(int), fc.Args["offset"].(int), fc.Args["order"].(model.SortOrder))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []*model.HeartRates) graphql.Marshaler {
@@ -51088,12 +51056,6 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		switch field.Name {
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
-		case "latest_heart_rate":
-			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
-				true, false,
-				func(ctx context.Context) graphql.Marshaler {
-					return ec._Query_latest_heart_rate(ctx, field)
-				})
 		case "active_energy_expenditures":
 			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
 				true, true,
@@ -56925,6 +56887,16 @@ func (ec *executionContext) marshalNSleepSessionsSummaryStagesSummary2ᚖgithub�
 	return ec._SleepSessionsSummaryStagesSummary(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalNSortOrder2githubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐSortOrder(ctx context.Context, v any) (model.SortOrder, error) {
+	var res model.SortOrder
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSortOrder2githubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐSortOrder(ctx context.Context, sel ast.SelectionSet, v model.SortOrder) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) marshalNStepCounts2ᚕᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐStepCountsᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.StepCounts) graphql.Marshaler {
 	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
 		fc := graphql.GetFieldContext(ctx)
@@ -57517,13 +57489,6 @@ func (ec *executionContext) marshalOBoolean2ᚖbool(ctx context.Context, sel ast
 	_ = ctx
 	res := graphql.MarshalBoolean(*v)
 	return res
-}
-
-func (ec *executionContext) marshalOHeartRates2ᚖgithubᚗcomᚋwalnuts1018ᚋhealthᚑconnectᚋgraphᚋmodelᚐHeartRates(ctx context.Context, sel ast.SelectionSet, v *model.HeartRates) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec._HeartRates(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOInt2ᚖint(ctx context.Context, v any) (*int, error) {

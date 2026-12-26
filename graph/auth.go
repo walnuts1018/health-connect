@@ -2,13 +2,25 @@ package graph
 
 import "context"
 
-type heartReaderOnlyKey struct{}
-
-func WithHeartReaderOnly(ctx context.Context) context.Context {
-	return context.WithValue(ctx, heartReaderOnlyKey{}, true)
+type callerAuth struct {
+	isOwner bool
+	roles   map[string]struct{}
 }
 
-func IsHeartReaderOnly(ctx context.Context) bool {
-	v, ok := ctx.Value(heartReaderOnlyKey{}).(bool)
-	return ok && v
+type callerAuthKey struct{}
+
+func WithCallerRoles(ctx context.Context, isOwner bool, roles map[string]struct{}) context.Context {
+	return context.WithValue(ctx, callerAuthKey{}, callerAuth{
+		isOwner: isOwner,
+		roles:   roles,
+	})
+}
+
+func CanQueryField(ctx context.Context, fieldName string) bool {
+	auth, ok := ctx.Value(callerAuthKey{}).(callerAuth)
+	if !ok || auth.isOwner || fieldName == "__typename" {
+		return true
+	}
+	_, allowed := auth.roles["read:"+fieldName]
+	return allowed
 }

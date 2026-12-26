@@ -1,5 +1,9 @@
+enum SortOrder {
+  ASC
+  DESC
+}
+
 type Query {
-  latest_heart_rate: HeartRates
   active_energy_expenditures(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpenditures!]!
   active_energy_expenditures_aggregates(limit: Int! = 100, offset: Int! = 0): [ActiveEnergyExpendituresAggregates!]!
   active_minutes(limit: Int! = 100, offset: Int! = 0): [ActiveMinutes!]!
@@ -49,7 +53,7 @@ type Query {
   heart_rate_zone_durations_aggregates_time_in_heart_rate_zones(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneDurationsAggregatesTimeInHeartRateZones!]!
   heart_rate_zone_energy_aggregates(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneEnergyAggregates!]!
   heart_rate_zone_energy_aggregates_calories_in_heart_rate_zones(limit: Int! = 100, offset: Int! = 0): [HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones!]!
-  heart_rates(limit: Int! = 100, offset: Int! = 0): [HeartRates!]!
+  heart_rates(limit: Int! = 100, offset: Int! = 0, order: SortOrder! = ASC): [HeartRates!]!
   heart_rates_aggregates(limit: Int! = 100, offset: Int! = 0): [HeartRatesAggregates!]!
   height_measurements(limit: Int! = 100, offset: Int! = 0): [HeightMeasurements!]!
   hydration_logs(limit: Int! = 100, offset: Int! = 0): [HydrationLogs!]!

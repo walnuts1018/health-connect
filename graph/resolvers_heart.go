@@ -402,16 +402,24 @@ func (r *Resolver) HeartRateZoneEnergyAggregatesCaloriesInHeartRateZones(ctx con
 	return out, nil
 }
 
-func (r *Resolver) HeartRates(ctx context.Context, limit int, offset int) ([]*model.HeartRates, error) {
+func (r *Resolver) HeartRates(ctx context.Context, limit int, offset int, order model.SortOrder) ([]*model.HeartRates, error) {
 	if err := validatePage(limit, offset); err != nil {
 		return nil, err
 	}
-	rows, err := models.HealthHeartRates.Query(
+	q := models.HealthHeartRates.Query(
 		sm.InnerJoin(models.IngestRecords.NameAsExpr()).On(models.IngestRecords.Columns.ID.EQ(models.HealthHeartRates.Columns.RecordID)),
 		sm.Where(models.IngestRecords.Columns.AbsentSince.IsNull()),
-		sm.Limit(limit),
-		sm.Offset(offset),
-	).All(ctx, r.DB)
+	)
+	if order == model.SortOrderDesc {
+		q.Apply(
+			sm.OrderBy(models.HealthHeartRates.Columns.SampleTimePhysicalTime).Desc().NullsLast(),
+			sm.OrderBy(models.HealthHeartRates.Columns.RecordID).Desc(),
+		)
+	} else {
+		q.Apply(sm.OrderBy(models.HealthHeartRates.Columns.RecordID).Asc())
+	}
+	q.Apply(sm.Limit(limit), sm.Offset(offset))
+	rows, err := q.All(ctx, r.DB)
 	if err != nil {
 		return nil, errors.New("query failed")
 	}
@@ -436,42 +444,6 @@ func (r *Resolver) HeartRates(ctx context.Context, limit int, offset int) ([]*mo
 		}
 	}
 	return out, nil
-}
-
-func (r *Resolver) LatestHeartRate(ctx context.Context) (*model.HeartRates, error) {
-	rows, err := models.HealthHeartRates.Query(
-		sm.InnerJoin(models.IngestRecords.NameAsExpr()).On(models.IngestRecords.Columns.ID.EQ(models.HealthHeartRates.Columns.RecordID)),
-		sm.Where(models.IngestRecords.Columns.AbsentSince.IsNull()),
-		sm.Where(models.HealthHeartRates.Columns.SampleTimePhysicalTime.IsNotNull()),
-		sm.Where(models.HealthHeartRates.Columns.BeatsPerMinute.IsNotNull()),
-		sm.OrderBy(models.HealthHeartRates.Columns.SampleTimePhysicalTime).Desc().NullsLast(),
-		sm.OrderBy(models.HealthHeartRates.Columns.RecordID).Desc(),
-		sm.Limit(1),
-	).All(ctx, r.DB)
-	if err != nil {
-		return nil, errors.New("query failed")
-	}
-	if len(rows) == 0 {
-		return nil, nil
-	}
-	row := rows[0]
-	return &model.HeartRates{
-		RecordID:                       int64StrPtr(row.RecordID),
-		BeatsPerMinute:                 nullInt64StrPtr(row.BeatsPerMinute),
-		MetadataMotionContext:          nullStrPtr(row.MetadataMotionContext),
-		MetadataSensorLocation:         nullStrPtr(row.MetadataSensorLocation),
-		SampleTimeCivilTimeDateDay:     nullInt32Ptr(row.SampleTimeCivilTimeDateDay),
-		SampleTimeCivilTimeDateMonth:   nullInt32Ptr(row.SampleTimeCivilTimeDateMonth),
-		SampleTimeCivilTimeDateYear:    nullInt32Ptr(row.SampleTimeCivilTimeDateYear),
-		SampleTimeCivilTimeTimeHours:   nullInt32Ptr(row.SampleTimeCivilTimeTimeHours),
-		SampleTimeCivilTimeTimeMinutes: nullInt32Ptr(row.SampleTimeCivilTimeTimeMinutes),
-		SampleTimeCivilTimeTimeNanos:   nullInt32Ptr(row.SampleTimeCivilTimeTimeNanos),
-		SampleTimeCivilTimeTimeSeconds: nullInt32Ptr(row.SampleTimeCivilTimeTimeSeconds),
-		SampleTimePhysicalTimeNs:       nullInt16Ptr(row.SampleTimePhysicalTimeNS),
-		SampleTimePhysicalTime:         nullTimeStrPtr(row.SampleTimePhysicalTime),
-		SampleTimeUtcOffsetNs:          nullDecimalStrPtr(row.SampleTimeUtcOffsetNS),
-		Kind:                           strPtr(row.Kind),
-	}, nil
 }
 
 func (r *Resolver) HeartRatesAggregates(ctx context.Context, limit int, offset int) ([]*model.HeartRatesAggregates, error) {
