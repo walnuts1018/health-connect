@@ -38,13 +38,13 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			Representation:    omit.From(rep),
 		},
 		im.OnConflict(
-			models.OpsStreams.Columns.ProviderAccountID,
-			models.OpsStreams.Columns.ProviderType,
-			models.OpsStreams.Columns.Representation,
-			models.OpsStreams.Columns.SourceFamily,
-			models.OpsStreams.Columns.Resolution,
+			psql.Quote("provider_account_id"),
+			psql.Quote("provider_type"),
+			psql.Quote("representation"),
+			psql.Quote("source_family"),
+			psql.Quote("resolution"),
 		).DoUpdate(
-			im.SetExpr(models.OpsStreams.Columns.ProviderType).To(im.Excluded("provider_type")),
+			im.SetCol("provider_type").To(im.Excluded("provider_type")),
 		),
 	).One(ctx, c)
 	if err != nil {
@@ -57,9 +57,9 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 			WindowKey: omit.From(window),
 			Status:    omit.From("running"),
 		},
-		im.OnConflict(models.OpsCoverages.Columns.StreamID, models.OpsCoverages.Columns.WindowKey).DoUpdate(
-			im.SetExpr(models.OpsCoverages.Columns.Attempted).To(psql.F("now")),
-			im.SetExpr(models.OpsCoverages.Columns.Status).To(psql.S("running")),
+		im.OnConflict(psql.Quote("stream_id"), psql.Quote("window_key")).DoUpdate(
+			im.SetCol("attempted").To(psql.F("now")),
+			im.SetCol("status").To(psql.S("running")),
 		),
 	).One(ctx, c)
 	if err != nil {
@@ -70,7 +70,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		return err
 	}
 	defer func() {
-		tx.Rollback(context.WithoutCancel(ctx))
+		_ = tx.Rollback(context.WithoutCancel(ctx))
 		if err != nil {
 			recordSnapshotFailure(ctx, c, sid, window, e.Version, err)
 		}
@@ -130,8 +130,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 				t.CivilStartTime = p.SampleTime.CivilTime
 			}
 		}
-		queries, err := google.Projection(table, value)
-		if err != nil {
+		if err := google.Decode(table, value); err != nil {
 			return &google.SchemaError{Payload: raw}
 		}
 		name := p.Name
@@ -207,15 +206,15 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 				WindowKey:   omit.From(window),
 			},
 			im.OnConflict(
-				models.IngestRecords.Columns.StreamID,
-				models.IngestRecords.Columns.RecordKey,
-				models.IngestRecords.Columns.Occurrence,
+				psql.Quote("stream_id"),
+				psql.Quote("record_key"),
+				psql.Quote("occurrence"),
 			).DoUpdate(
-				im.SetExpr(models.IngestRecords.Columns.Payload).To(im.Excluded("payload")),
-				im.SetExpr(models.IngestRecords.Columns.PayloadHash).To(im.Excluded("payload_hash")),
-				im.SetExpr(models.IngestRecords.Columns.LastSeenAt).To(psql.F("now")),
-				im.SetExpr(models.IngestRecords.Columns.AbsentSince).To(psql.Arg(nil)),
-				im.SetExpr(models.IngestRecords.Columns.WindowKey).To(im.Excluded("window_key")),
+				im.SetCol("payload").To(im.Excluded("payload")),
+				im.SetCol("payload_hash").To(im.Excluded("payload_hash")),
+				im.SetCol("last_seen_at").To(psql.F("now")),
+				im.SetCol("absent_since").To(psql.Arg(nil)),
+				im.SetCol("window_key").To(im.Excluded("window_key")),
 			),
 		).One(ctx, tx)
 		if err != nil {
@@ -253,8 +252,8 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 					DeviceDisplayName:  omitnull.FromPtr(source.Device.DisplayName),
 					DeviceFormFactor:   omitnull.FromPtr(source.Device.FormFactor),
 				},
-				im.OnConflict(models.HealthOrigins.Columns.ProviderAccountID, models.HealthOrigins.Columns.Fingerprint).DoUpdate(
-					im.SetExpr(models.HealthOrigins.Columns.Fingerprint).To(im.Excluded("fingerprint")),
+				im.OnConflict(psql.Quote("provider_account_id"), psql.Quote("fingerprint")).DoUpdate(
+					im.SetCol("fingerprint").To(im.Excluded("fingerprint")),
 				),
 			).One(ctx, tx)
 			if err != nil {
@@ -274,16 +273,8 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		if err != nil {
 			return err
 		}
-		if table == "weight_measurements" {
-			if err = store.InsertGoogleProjection(ctx, tx, table, id, value); err != nil {
-				return err
-			}
-		} else {
-			for _, q := range queries {
-				if _, err = tx.ExecContext(ctx, q, id, value); err != nil {
-					return err
-				}
-			}
+		if err = store.InsertGoogleProjection(ctx, tx, table, id, value); err != nil {
+			return err
 		}
 		return nil
 	})
@@ -291,7 +282,7 @@ func snapshot(ctx context.Context, c bob.DB, r google.Reader, e google.Entry, re
 		return err
 	}
 	_, err = models.IngestRecords.Update(
-		um.SetExpr(models.IngestRecords.Columns.AbsentSince).To(
+		um.SetCol("absent_since").To(
 			psql.F("coalesce", models.IngestRecords.Columns.AbsentSince, psql.F("now")),
 		),
 		um.Where(psql.And(

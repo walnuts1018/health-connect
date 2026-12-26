@@ -32,10 +32,10 @@ func TestEmptyIntermediatePage(t *testing.T) {
 	}
 }
 func TestSchemaDrift(t *testing.T) {
-	if _, err := Projection("weight_measurements", json.RawMessage(`{"weightGrams":0,"future":1}`)); err == nil {
+	if err := Decode("weight_measurements", json.RawMessage(`{"weightGrams":0,"future":1}`)); err == nil {
 		t.Fatal("unknown field accepted")
 	}
-	if _, err := Projection("weight_measurements", json.RawMessage(`{"weightGrams":0}`)); err != nil {
+	if err := Decode("weight_measurements", json.RawMessage(`{"weightGrams":0}`)); err != nil {
 		t.Fatal(err)
 	}
 }

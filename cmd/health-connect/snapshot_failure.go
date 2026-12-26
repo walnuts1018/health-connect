@@ -38,11 +38,11 @@ func recordSnapshotFailure(ctx context.Context, db bob.DB, stream int64, window,
 						PayloadHash: omit.From(hash[:]),
 					},
 					im.OnConflict(
-						models.IngestQuarantines.Columns.StreamID,
-						models.IngestQuarantines.Columns.WindowKey,
-						models.IngestQuarantines.Columns.PayloadHash,
+						psql.Quote("stream_id"),
+						psql.Quote("window_key"),
+						psql.Quote("payload_hash"),
 					).DoUpdate(
-						im.Set(im.SetExpr(models.IngestQuarantines.Columns.LastSeenAt).To(psql.F("now"))),
+						im.SetCol("last_seen_at").To(psql.F("now")),
 					),
 				).One(ctx, tx)
 				if err != nil {

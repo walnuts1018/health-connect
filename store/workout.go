@@ -84,11 +84,9 @@ func UpsertWorkoutExportFailure(ctx context.Context, db bob.DB, id int64, partia
 			PartialData: omit.From(partial),
 			RawTCX:      omit.From(raw),
 		},
-		im.OnConflict(models.IngestFailedExports.Columns.RecordID, models.IngestFailedExports.Columns.PartialData).DoUpdate(
-			im.Set(
-				im.SetExpr(models.IngestFailedExports.Columns.RawTCX).To(im.Excluded("raw_tcx")),
-				im.SetExpr(models.IngestFailedExports.Columns.FailedAt).To(psql.F("now")),
-			),
+		im.OnConflict(psql.Quote("record_id"), psql.Quote("partial_data")).DoUpdate(
+			im.SetCol("raw_tcx").To(im.Excluded("raw_tcx")),
+			im.SetCol("failed_at").To(psql.F("now")),
 		),
 	).One(ctx, db)
 	return err

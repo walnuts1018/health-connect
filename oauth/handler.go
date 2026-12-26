@@ -48,7 +48,7 @@ func (g *Google) Start(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: browser, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600})
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"authorizationUrl": g.config.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.ApprovalForce, oauth2.S256ChallengeOption(verifier))})
+	_ = json.NewEncoder(w).Encode(map[string]string{"authorizationUrl": g.config.AuthCodeURL(state, oauth2.AccessTypeOffline, oauth2.ApprovalForce, oauth2.S256ChallengeOption(verifier))})
 }
 
 func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
@@ -112,7 +112,7 @@ func (g *Google) Callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Write([]byte("Google Health の連携が完了しました。この画面を閉じてください。\n"))
+	_, _ = w.Write([]byte("Google Health の連携が完了しました。この画面を閉じてください。\n"))
 }
 
 func (g *Google) save(ctx context.Context, subject, refresh, scopes string) error {
@@ -122,8 +122,8 @@ func (g *Google) save(ctx context.Context, subject, refresh, scopes string) erro
 				Provider:        omit.From("google_health"),
 				ExternalSubject: omit.From(subject),
 			},
-			im.OnConflict(models.HealthProviderAccounts.Columns.Provider).DoUpdate(
-				im.SetExpr(models.HealthProviderAccounts.Columns.Provider).To(im.Excluded("provider")),
+			im.OnConflict(psql.Quote("provider")).DoUpdate(
+				im.SetCol("provider").To(im.Excluded("provider")),
 				im.Where(models.HealthProviderAccounts.Columns.ExternalSubject.EQ(im.Excluded("external_subject"))),
 			),
 		).One(ctx, tx)
@@ -140,11 +140,11 @@ func (g *Google) save(ctx context.Context, subject, refresh, scopes string) erro
 				RefreshToken:  omit.From(g.cipher.Seal(nil, nil, []byte(refresh), []byte(subject))),
 				GrantedScopes: omitnull.FromPtr(grantedScopes),
 			},
-			im.OnConflict(models.OpsGoogleCredentials.Columns.AccountID).DoUpdate(
-				im.SetExpr(models.OpsGoogleCredentials.Columns.RefreshToken).To(im.Excluded("refresh_token")),
-				im.SetExpr(models.OpsGoogleCredentials.Columns.GrantedScopes).To(im.Excluded("granted_scopes")),
-				im.SetExpr(models.OpsGoogleCredentials.Columns.Status).To(psql.S("authorized")),
-				im.SetExpr(models.OpsGoogleCredentials.Columns.UpdatedAt).To(psql.F("now")),
+			im.OnConflict(psql.Quote("account_id")).DoUpdate(
+				im.SetCol("refresh_token").To(im.Excluded("refresh_token")),
+				im.SetCol("granted_scopes").To(im.Excluded("granted_scopes")),
+				im.SetCol("status").To(psql.S("authorized")),
+				im.SetCol("updated_at").To(psql.F("now")),
 			),
 		).One(ctx, tx)
 		return err
@@ -171,5 +171,5 @@ func (g *Google) Status(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": status})
+	_ = json.NewEncoder(w).Encode(map[string]string{"status": status})
 }
