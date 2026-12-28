@@ -192,24 +192,27 @@ var indexPage = template.Must(template.New("index").Parse(`<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Health Data Connector - Admin</title>
 <style>
+:root{--bg:#ffffff;--fg:#1f2328;--fg-muted:#57606a;--border:#d8dee4;--surface:#f6f8fa;--accent:#0969da;--btn-bg:#1f2328;--btn-bg-hover:#32383f}
 *{box-sizing:border-box}
-body{margin:0;background:#ffffff;color:#222222;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:15px;line-height:1.7}
-a{color:#0969da;text-decoration:none}
+::selection{background:#dbeafe;color:#1f2328}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:16px;line-height:1.68;caret-color:var(--accent)}
+a{color:var(--accent);text-decoration:none;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration:underline}
-.wrap{max-width:720px;margin:0 auto;padding:24px 20px 48px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #e5e5e5}
-.site{color:#222222;font-weight:600;font-size:15px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 20px 56px}
+header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.site{color:var(--fg);font-weight:600;font-size:16px}
 .site:hover{text-decoration:none}
-nav{display:flex;gap:16px;font-size:14px}
-main{padding-top:32px}
-h1{margin:0 0 16px;font-size:24px;font-weight:600;line-height:1.3}
-p{margin:0 0 16px;color:#333333}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;background:#f5f5f5;padding:2px 6px;border-radius:3px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
-button{padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;border:1px solid #cccccc;border-radius:4px;background:#ffffff;color:#222222}
-button:hover{background:#f5f5f5}
-button.primary{background:#222222;border-color:#222222;color:#ffffff}
-button.primary:hover{background:#3a3a3a;border-color:#3a3a3a}
+nav{display:flex;gap:18px;font-size:14px}
+main{padding-top:36px}
+h1{margin:0 0 16px;font-size:1.5rem;font-weight:600;line-height:1.3;text-wrap:balance}
+p{margin:0 0 16px;color:var(--fg)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;background:var(--surface);padding:2px 6px;border-radius:4px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+button{min-height:44px;padding:0 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--fg)}
+button:hover{background:var(--surface)}
+button.primary{background:var(--btn-bg);border-color:var(--btn-bg);color:#ffffff}
+button.primary:hover{background:var(--btn-bg-hover);border-color:var(--btn-bg-hover)}
 </style>
 </head>
 <body>
@@ -223,7 +226,7 @@ button.primary:hover{background:#3a3a3a;border-color:#3a3a3a}
   </header>
   <main>
     <h1>管理画面</h1>
-    <p>Google Health連携状態: <code>{{.Status}}</code></p>
+    <p>Google Health連携状態 <code>{{.Status}}</code></p>
     <div class="actions">
       <form method="POST" action="/oauth/google/start">
         <button class="primary" type="submit">Google Healthを連携 / 再認可</button>
