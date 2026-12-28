@@ -352,7 +352,7 @@ func (z *Zitadel) Callback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.SetCookie(w, sessionCookie)
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
 }
 
 func (z *Zitadel) Logout(w http.ResponseWriter, r *http.Request) {

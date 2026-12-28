@@ -26,7 +26,9 @@ func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle("GET /{$}", zitadel.RequireBrowserOwner(http.HandlerFunc(googleOAuth.Index)))
+	mux.HandleFunc("GET /{$}", oauth.Home)
+	mux.HandleFunc("GET /privacy", oauth.Privacy)
+	mux.Handle("GET /admin", zitadel.RequireBrowserOwner(http.HandlerFunc(googleOAuth.Index)))
 	mux.HandleFunc("GET /oauth2/login", zitadel.Login)
 	mux.HandleFunc("GET /oauth2/callback", zitadel.Callback)
 	mux.HandleFunc("POST /oauth2/logout", zitadel.Logout)

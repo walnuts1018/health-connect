@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy - Health Data Connector</title>
+<meta name="description" content="Privacy Policy for Health Data Connector explaining Google Health API data access, usage, storage, security, deletion, and Limited Use compliance.">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f8fafc;
+  --surface:#ffffff;
+  --surface-subtle:#f1f5f9;
+  --fg:#0f172a;
+  --fg-secondary:#475569;
+  --fg-muted:#64748b;
+  --border:#e2e8f0;
+  --accent:#0f766e;
+  --accent-hover:#115e59;
+  --accent-soft:#f0fdfa;
+  --accent-border:#99f6e4;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.08);
+  --radius:14px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1120;
+    --surface:#111827;
+    --surface-subtle:#1e293b;
+    --fg:#f8fafc;
+    --fg-secondary:#cbd5e1;
+    --fg-muted:#94a3b8;
+    --border:#1e293b;
+    --accent:#2dd4bf;
+    --accent-hover:#5eead4;
+    --accent-soft:rgba(45,212,191,.09);
+    --accent-border:rgba(45,212,191,.28);
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px -12px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.68;
+  background:radial-gradient(ellipse 80% 45% at 50% -20%,var(--accent-soft),transparent 70%),var(--bg);
+  color:var(--fg);
+  min-height:100svh;
+}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent-hover)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.container{max-width:820px;margin:0 auto;padding:0 1.5rem}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  padding:1.25rem 0;
+  border-bottom:1px solid var(--border);
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:.6rem;
+  color:var(--fg);
+  text-decoration:none;
+  font-weight:650;
+  font-size:.98rem;
+  letter-spacing:-.01em;
+}
+.brand:hover{color:var(--fg)}
+.brand-mark{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  background:var(--accent-soft);
+  border:1px solid var(--accent-border);
+  color:var(--accent);
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+.nav{display:flex;align-items:center;gap:1.1rem;font-size:.9rem}
+.nav a{color:var(--fg-secondary);text-decoration:none;font-weight:500}
+.nav a:hover{color:var(--fg)}
+.doc-header{padding:2.75rem 0 1.5rem}
+h1{
+  margin:0 0 .5rem;
+  font-size:clamp(1.85rem,4vw,2.35rem);
+  line-height:1.2;
+  letter-spacing:-.025em;
+  font-weight:750;
+}
+.meta{
+  margin:0;
+  color:var(--fg-muted);
+  font-size:.92rem;
+  font-variant-numeric:tabular-nums;
+}
+.doc-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:2rem 2.2rem;
+  box-shadow:var(--shadow);
+}
+@media(max-width:640px){
+  .doc-card{padding:1.35rem 1.25rem}
+  .topbar{flex-wrap:wrap}
+}
+section+section{margin-top:2rem;padding-top:1.75rem;border-top:1px solid var(--border)}
+h2{margin:0 0 .75rem;font-size:1.15rem;letter-spacing:-.015em;font-weight:700}
+h3{margin:1.25rem 0 .4rem;font-size:.98rem;font-weight:650}
+p{margin:.5rem 0;color:var(--fg-secondary);max-width:72ch}
+ul{margin:.6rem 0;padding-left:1.3rem;color:var(--fg-secondary)}
+li{margin:.4rem 0}
+.scope-list{list-style:none;padding:0;margin:.85rem 0 0;display:grid;gap:.65rem}
+.scope-item{
+  padding:.75rem .95rem;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--surface-subtle);
+  font-size:.9rem;
+  color:var(--fg-secondary);
+}
+.scope-item code{
+  display:block;
+  margin-bottom:.25rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:.82rem;
+  font-weight:600;
+  color:var(--fg);
+  word-break:break-all;
+}
+.notice{
+  margin:.75rem 0 0;
+  padding:1rem 1.15rem;
+  border-radius:10px;
+  border:1px solid var(--accent-border);
+  background:var(--accent-soft);
+}
+.notice p{margin:0;color:var(--fg)}
+.footer{
+  margin-top:2.5rem;
+  padding:1.5rem 0 2.5rem;
+  border-top:1px solid var(--border);
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:1rem;
+  color:var(--fg-muted);
+  font-size:.88rem;
+}
+.footer a{color:var(--fg-secondary);text-decoration:none}
+.footer a:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 7L9 5l-3 7H2"/></svg>
+      </span>
+      <span>Health Data Connector</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/">Overview</a>
+      <a href="/admin">Sign in</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="doc-header">
+      <h1>Privacy Policy</h1>
+      <p class="meta">Application: Health Data Connector · Operator: walnuts1018 · Last updated: 2026-12-29</p>
+    </div>
+
+    <div class="doc-card">
+      <section>
+        <h2>1. Application and Operator</h2>
+        <p>Health Data Connector is a self-hosted personal health data integration application operated by walnuts1018.</p>
+        <p>For privacy inquiries, data access questions, or deletion requests, contact <a href="mailto:r.juglans.1018@gmail.com">r.juglans.1018@gmail.com</a>.</p>
+      </section>
+
+      <section>
+        <h2>2. Data Accessed from Google</h2>
+        <p>After you explicitly grant consent via Google OAuth 2.0, Health Data Connector requests read-only access to the following Google Health API scopes and corresponding data:</p>
+        <ul class="scope-list">
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly</code>
+            Activity and fitness records such as steps, distances, floors climbed, active minutes, active zone minutes, sedentary periods, and workouts.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly</code>
+            Health metrics and body measurements such as heart rate, resting heart rate, heart rate variability, oxygen saturation, blood glucose, weight, height, body fat, body temperature, skin temperature, and VO2 max.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.sleep.readonly</code>
+            Sleep sessions, sleep stages, and sleep temperature records.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.nutrition.readonly</code>
+            Nutrition logs, hydration logs, and related food catalog information.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.profile.readonly</code>
+            Google Health user ID and basic profile information used to verify account ownership and prevent unintended cross-account linking.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.settings.readonly</code>
+            Google Health settings and paired device metadata.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.ecg.readonly</code>
+            Electrocardiogram (ECG) records and waveform samples.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.irn.readonly</code>
+            Irregular rhythm notification profile and alert records.
+          </li>
+          <li class="scope-item">
+            <code>https://www.googleapis.com/auth/googlehealth.location.readonly</code>
+            Workout route points and associated location data.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Purpose of Use</h2>
+        <p>Health Data Connector uses the data listed above solely to provide its core user-facing functionality:</p>
+        <ul>
+          <li>Synchronizing the authorized owner's Google Health records into a private self-hosted PostgreSQL database.</li>
+          <li>Displaying personal health summaries and trends in a private Grafana dashboard.</li>
+          <li>Serving authorized read-only queries (such as retrieving the latest heart rate) through an authenticated GraphQL API.</li>
+          <li>Verifying that reauthorization requests match the originally linked Google Health account ID.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Storage, Security, and Deletion</h2>
+        <ul>
+          <li>All external network communications use HTTPS (TLS).</li>
+          <li>Google OAuth refresh tokens are encrypted at rest with AES-256-GCM before being stored in PostgreSQL, and are not stored in plain text configuration files or source code.</li>
+          <li>Access to the administration page and GraphQL API is protected by ZITADEL OpenID Connect authentication and role-based access control. Database access for analytics uses a dedicated read-only role restricted to non-PII analytical views.</li>
+          <li>Database backups are encrypted and managed separately from the OAuth token encryption key.</li>
+          <li>You can revoke Health Data Connector's access at any time from your <a href="https://myaccount.google.com/permissions">Google Account permissions page</a>.</li>
+          <li>To request deletion of stored health records and OAuth credentials, email <a href="mailto:r.juglans.1018@gmail.com">r.juglans.1018@gmail.com</a>. Deletion stops background collection, revokes Google authorization, and removes stored records from the database schemas.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. No Third-Party Sharing or Advertising</h2>
+        <p>Health Data Connector does not sell, rent, trade, or share user data with third parties, data brokers, or advertisers. Google user data is never used for targeted advertising, marketing, or creditworthiness evaluation.</p>
+      </section>
+
+      <section>
+        <h2>6. Google API Services User Data Policy (Limited Use)</h2>
+        <div class="notice">
+          <p>Health Data Connector's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+        </div>
+      </section>
+
+      <section lang="ja">
+        <h2>日本語による要約</h2>
+
+        <h3>運営者情報と連絡先</h3>
+        <p>Health Data Connectorはwalnuts1018が運営する個人向けのセルフホスト型データ連携サービスです。お問い合わせやデータ削除のご依頼は<a href="mailto:r.juglans.1018@gmail.com">r.juglans.1018@gmail.com</a>までご連絡ください。</p>
+
+        <h3>取得するデータ</h3>
+        <p>Google OAuth 2.0で明示的な同意を得たうえで、上記のGoogle Health API読み取り専用スコープに対応する活動量、フィットネス、健康指標、体組成、睡眠、栄養、プロフィール、デバイス設定、心電図、不規則な心拍リズム通知、ワークアウト経路の各データを取得します。</p>
+
+        <h3>利用目的</h3>
+        <p>取得したデータは、認可した所有者自身のGoogle Healthデータを自前のPostgreSQLデータベースへ同期し、非公開のGrafanaダッシュボードで可視化すること、認証済みGraphQL APIで読み取り専用に参照すること、および再認可時のアカウント一致確認を行うことにのみ使用します。</p>
+
+        <h3>保存、保護、削除</h3>
+        <p>外部通信はすべてHTTPS(TLS)で暗号化し、リフレッシュトークンはAES-256-GCMで暗号化してPostgreSQLへ保存します。管理画面とGraphQL APIはZITADELのOIDC認証およびロールベースのアクセス制御で保護しています。連携の解除は<a href="https://myaccount.google.com/permissions">Googleアカウントのアクセス権設定</a>からいつでも行えます。保存データの削除を希望する場合は<a href="mailto:r.juglans.1018@gmail.com">r.juglans.1018@gmail.com</a>までご連絡ください。</p>
+
+        <h3>第三者提供と広告利用の禁止</h3>
+        <p>取得したユーザーデータを第三者へ販売または共有せず、広告配信やマーケティング目的にも使用しません。</p>
+
+        <h3>Limited Use要件への準拠</h3>
+        <p>Health Data ConnectorによるGoogle APIから受け取った情報の使用および他アプリへの転送は、Limited Use要件を含め、<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>に準拠します。</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <a href="/">← Back to Health Data Connector</a>
+    <a href="mailto:r.juglans.1018@gmail.com">r.juglans.1018@gmail.com</a>
+  </footer>
+</div>
+</body>
+</html>
