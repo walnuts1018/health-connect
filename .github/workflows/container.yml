@@ -63,7 +63,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          persist-credentials: false
       - name: Resolve next version tag
         id: version
         shell: bash
@@ -101,11 +100,11 @@ jobs:
             --tag "${IMAGE}:${RELEASE_TAG}" \
             --tag "${IMAGE}:latest" \
             "${IMAGE}:${SOURCE_TAG}"
-      - name: Create GitHub Release
+      - name: Push git tag
         if: steps.version.outputs.exists == 'false'
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          tag_name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git tag "${RELEASE_TAG}"
+          git push origin "refs/tags/${RELEASE_TAG}"
