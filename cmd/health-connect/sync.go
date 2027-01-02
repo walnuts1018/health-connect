@@ -235,10 +235,14 @@ func snapshotRange(ctx context.Context, c bob.DB, r google.Reader, e google.Entr
 			return nil
 		}
 		id := record.ID
-		if _, err = models.HealthRecords.Delete(
-			dm.Where(models.HealthRecords.Columns.ID.EQ(psql.Arg(id))),
-		).Exec(ctx, tx); err != nil {
-			return err
+		// 既存レコードを更新する場合だけ投影テーブルを再構築するため削除する。
+		// 新規挿入時は子行が存在せず、DELETEによるhealth.foods等のFK cascade走査が不要になる。
+		if existingErr == nil {
+			if _, err = models.HealthRecords.Delete(
+				dm.Where(models.HealthRecords.Columns.ID.EQ(psql.Arg(id))),
+			).Exec(ctx, tx); err != nil {
+				return err
+			}
 		}
 		var origin *int64
 		if len(p.DataSource) > 0 && string(p.DataSource) != "null" {
