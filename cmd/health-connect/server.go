@@ -14,7 +14,7 @@ import (
 	"github.com/walnuts1018/health-connect/oauth"
 )
 
-const schemaVersion = 8
+const schemaVersion = 9
 
 func serve(ctx context.Context, db bob.DB) (*http.Server, error) {
 	mux := http.NewServeMux()
